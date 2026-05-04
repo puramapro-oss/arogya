@@ -17,25 +17,25 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const error = searchParams.get("error");
   const errorDescription = searchParams.get("error_description");
-  const rawNext = searchParams.get("next") ?? "/app";
+  const rawNext = searchParams.get("next") ?? "/dashboard";
   const next = sanitizeNext(rawNext);
 
   // Cas erreur OAuth (refus, provider down, etc.)
   if (error) {
-    const url = new URL(`${origin}/auth/login`);
+    const url = new URL(`${origin}/login`);
     url.searchParams.set("error", "oauth_failed");
     if (errorDescription) url.searchParams.set("description", errorDescription);
     return NextResponse.redirect(url);
   }
 
   if (!code) {
-    return NextResponse.redirect(`${origin}/auth/login?error=missing_code`);
+    return NextResponse.redirect(`${origin}/login?error=missing_code`);
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) {
-    return NextResponse.redirect(`${origin}/auth/login?error=server_misconfigured`);
+    return NextResponse.redirect(`${origin}/login?error=server_misconfigured`);
   }
 
   // On crée la response avec la redirection finale, et le client Supabase
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
 
   const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
   if (exchangeError) {
-    const url = new URL(`${origin}/auth/login`);
+    const url = new URL(`${origin}/login`);
     url.searchParams.set("error", "oauth_failed");
     return NextResponse.redirect(url);
   }
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user && next.startsWith("/app")) {
+  if (user && next.startsWith("/dashboard")) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("tutorial_completed")
@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
       .maybeSingle();
     if (profile && profile.tutorial_completed === false) {
       response = NextResponse.redirect(`${origin}/onboarding`);
-      // Note : on perd les cookies de session ici. Solution : recréer la response avec les cookies.
+      // Recopie des cookies de session sur la nouvelle response.
       const cookiesArr = request.cookies.getAll();
       cookiesArr.forEach(({ name, value }) => response.cookies.set(name, value));
     }
@@ -83,6 +83,6 @@ export async function GET(request: NextRequest) {
 }
 
 function sanitizeNext(value: string): string {
-  if (!value.startsWith("/") || value.startsWith("//")) return "/app";
+  if (!value.startsWith("/") || value.startsWith("//")) return "/dashboard";
   return value;
 }
