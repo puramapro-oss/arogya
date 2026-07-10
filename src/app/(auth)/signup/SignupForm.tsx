@@ -5,17 +5,16 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { traduireErreurAuth } from "@/lib/auth-errors";
+import { passwordSchema } from "@/lib/auth-validation";
+import { ROUTES } from "@/lib/routes";
 import { getSupabaseBrowser } from "@/lib/supabase";
 
 const schema = z
   .object({
     fullName: z.string().min(2, "Au moins 2 caractères.").max(80),
     email: z.string().email("Adresse email invalide."),
-    password: z
-      .string()
-      .min(8, "Au moins 8 caractères.")
-      .regex(/[A-Z]/, "Au moins une majuscule.")
-      .regex(/[0-9]/, "Au moins un chiffre."),
+    password: passwordSchema,
   })
   .strict();
 
@@ -64,11 +63,11 @@ export function SignupForm({ nextPath, referralCode }: SignupFormProps) {
             full_name: parsed.data.fullName,
             referred_by_code: referralCode ?? null,
           },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+          emailRedirectTo: `${window.location.origin}${ROUTES.callback}?next=${encodeURIComponent(nextPath)}`,
         },
       });
       if (error) {
-        setErrors({ form: traduireErreur(error.message) });
+        setErrors({ form: traduireErreurAuth(error.message, "signup") });
         setLoading(false);
         return;
       }
@@ -152,18 +151,4 @@ export function SignupForm({ nextPath, referralCode }: SignupFormProps) {
       </Button>
     </form>
   );
-}
-
-function traduireErreur(raw: string): string {
-  const lower = raw.toLowerCase();
-  if (lower.includes("already registered") || lower.includes("already exists")) {
-    return "Un compte existe déjà avec cet email. Connecte-toi.";
-  }
-  if (lower.includes("password") && lower.includes("weak")) {
-    return "Mot de passe trop simple. Choisis un mot de passe plus robuste.";
-  }
-  if (lower.includes("rate limit")) {
-    return "Trop de tentatives. Patiente quelques minutes.";
-  }
-  return "Inscription impossible. Réessaie ou contacte le support.";
 }

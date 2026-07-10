@@ -7,6 +7,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSupabaseServer } from "@/lib/supabase-server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
   token: z.string().min(8).max(500),
@@ -22,6 +23,11 @@ export async function POST(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+
+  const rate = await checkRateLimit(`push-register:${user.id}`);
+  if (!rate.success) {
+    return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
+  }
 
   const json = await req.json().catch(() => null);
   const parsed = schema.safeParse(json);

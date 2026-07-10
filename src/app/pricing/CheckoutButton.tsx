@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import type { BillingPeriod } from "@/lib/stripe";
 
 export function CheckoutButton({
-  plan,
+  period,
   highlighted,
 }: {
-  plan: "standard" | "premium";
+  period: BillingPeriod;
   highlighted: boolean;
 }) {
   const [busy, setBusy] = useState(false);
@@ -19,7 +20,7 @@ export function CheckoutButton({
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ period }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) {
@@ -41,14 +42,16 @@ export function CheckoutButton({
         onClick={start}
         disabled={busy}
         className={`w-full text-center px-5 py-3 rounded-full font-medium transition-opacity disabled:opacity-60 hover:opacity-90 ${
-          highlighted
-            ? "bg-[var(--primary)] text-white"
-            : "bg-[var(--secondary)] text-white"
+          highlighted ? "bg-[var(--primary)] text-white" : "bg-[var(--secondary)] text-white"
         }`}
       >
         {busy ? "Redirection…" : "Démarrer mon essai"}
       </button>
-      {error && <p role="alert" className="text-xs text-red-600 text-center">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-red-600 text-center">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

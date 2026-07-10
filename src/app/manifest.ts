@@ -6,9 +6,10 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AROGYA — Soin spirituel collectif mondial + sommeil + AURORA + IA Oracle + animaux",
+    name: "AROGYA — Cercles d'intention, Oracle du sommeil & bien-être",
     short_name: "AROGYA",
-    description: "Soin spirituel collectif mondial + sommeil + AURORA + IA Oracle + animaux",
+    description:
+      "Cercles d'intention collectifs, Oracle du sommeil IA, respiration AURORA — ton espace de bien-être au quotidien.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",
@@ -22,6 +23,11 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    categories: ["productivity", "lifestyle"],
+    categories: ["productivity", "lifestyle", "health"],
+    shortcuts: [
+      { name: "Cercles d'intention", url: "/cercles" },
+      { name: "Oracle du sommeil", url: "/oracle-sommeil" },
+      { name: "Wallet", url: "/wallet" },
+    ],
   };
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
+import { ROUTES } from "@/lib/routes";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <>
           Pas encore de compte ?{" "}
           <Link
-            href={`/auth/signup${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`}
+            href={`${ROUTES.signup}${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`}
             className="font-medium text-[var(--primary)] hover:underline"
           >
             Crée le tien
@@ -51,7 +52,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <OAuthButtons next={safeNext} appleMocked={appleMocked} />
 
       <p className="mt-6 text-center text-xs">
-        <Link href="/auth/forgot-password" className="text-[var(--muted)] hover:text-[var(--foreground)] underline-offset-4 hover:underline">
+        <Link href={ROUTES.forgotPassword} className="text-[var(--muted)] hover:text-[var(--foreground)] underline-offset-4 hover:underline">
           Mot de passe oublié ?
         </Link>
       </p>
@@ -74,8 +75,7 @@ function ErrorBanner({ code }: { code: string }) {
 }
 
 function sanitizeNext(next: string | undefined): string {
-  if (!next) return "/app";
   // Empêche les open redirects : seuls les paths internes commençant par '/' sans '//' sont autorisés.
-  if (!next.startsWith("/") || next.startsWith("//")) return "/app";
+  if (!next || !next.startsWith("/") || next.startsWith("//")) return ROUTES.dashboard;
   return next;
 }

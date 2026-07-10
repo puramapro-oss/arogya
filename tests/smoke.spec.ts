@@ -12,6 +12,9 @@ const PUBLIC_PAGES = [
   "/legal/confidentialite",
   "/legal/cgv",
   "/legal/cgu",
+  "/ecosystem",
+  "/aide",
+  "/offline",
 ];
 
 for (const path of PUBLIC_PAGES) {

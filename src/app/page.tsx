@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabase-server";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 
 /**
  * Page d'accueil APP (pas landing 13 sections).
@@ -30,18 +31,14 @@ export default async function HomePage() {
           </div>
           <h1 className="text-3xl font-semibold gradient-text">{"AROGYA"}</h1>
           <p className="text-sm text-[color:var(--muted)] max-w-xs">
-            {"Soin spirituel collectif mondial + sommeil + AURORA + IA Oracle + animaux"}
+            {"Cercles d'intention collectifs, Oracle du sommeil IA, respiration AURORA."}
           </p>
         </div>
 
         <div className="flex flex-col gap-3 w-full">
-          <Link
-            href="/signup"
-            className="btn-primary w-full"
-            data-testid="cta-signup"
-          >
+          <MagneticButton href="/signup" className="w-full" data-testid="cta-signup">
             Commencer
-          </Link>
+          </MagneticButton>
           <Link
             href="/login"
             className="btn-secondary w-full"

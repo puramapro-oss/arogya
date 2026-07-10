@@ -9,6 +9,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSupabaseServer } from "@/lib/supabase-server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const GRACE_PERIOD_DAYS = 30;
 
@@ -23,6 +24,11 @@ export async function POST(req: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+
+  const rate = await checkRateLimit(`account-delete:${user.id}`);
+  if (!rate.success) {
+    return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
+  }
 
   const json = await req.json().catch(() => null);
   const parsed = requestSchema.safeParse(json);
@@ -67,6 +73,11 @@ export async function DELETE() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+
+  const rate = await checkRateLimit(`account-delete-cancel:${user.id}`);
+  if (!rate.success) {
+    return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
+  }
 
   const { error } = await supabase
     .from("account_deletion_requests")

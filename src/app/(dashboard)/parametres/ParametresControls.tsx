@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { CONSENT_DEFINITIONS, type ConsentType } from "@/lib/consents";
+import { ROUTES } from "@/lib/routes";
 import { getSupabaseBrowser } from "@/lib/supabase";
 
 interface ParametresControlsProps {
@@ -68,7 +69,7 @@ export function ParametresControls({ initial }: ParametresControlsProps) {
       } catch {
         // Storage inaccessible (mode privé) — ignorer.
       }
-      window.location.href = "/auth/login";
+      window.location.href = ROUTES.login;
     } catch (err) {
       setSignOutLoading(false);
       setError(err instanceof Error ? err.message : "Déconnexion impossible.");

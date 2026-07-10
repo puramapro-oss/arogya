@@ -17,6 +17,7 @@
 
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { ROUTES } from "@/lib/routes";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -24,12 +25,14 @@ const SUPABASE_SCHEMA = process.env.NEXT_PUBLIC_SUPABASE_DB_SCHEMA ?? "arogya";
 
 const PUBLIC_PATHS = [
   "/",
-  "/login",
-  "/signup",
-  "/forgot-password",
-  "/reset-password",
-  "/callback",
+  ROUTES.login,
+  ROUTES.signup,
+  ROUTES.forgotPassword,
+  ROUTES.resetPassword,
+  ROUTES.callback,
   "/pricing",
+  ROUTES.ecosystem,
+  ROUTES.aide,
   "/legal",
   "/legal/mentions-legales",
   "/legal/confidentialite",
@@ -97,7 +100,7 @@ export async function middleware(request: NextRequest) {
   // Non authentifié sur route privée → redirige vers /login?next=...
   if (!user) {
     const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
+    loginUrl.pathname = ROUTES.login;
     loginUrl.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(loginUrl);
   }

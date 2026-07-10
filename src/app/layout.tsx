@@ -2,6 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { CookieBanner } from "@/components/CookieBanner";
 import { PosthogProvider } from "@/components/PosthogProvider";
+import { ThemeProvider } from "@/components/shared/ThemeProvider";
+import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
+import { ServiceWorkerRegistration } from "@/components/shared/ServiceWorkerRegistration";
+import { PageTransition } from "@/components/layout/PageTransition";
+import { InstallBanner } from "@/components/layout/InstallBanner";
 import "./globals.css";
 
 const inter = Inter({
@@ -12,19 +17,22 @@ const inter = Inter({
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arogya.purama.dev";
 
+const SITE_DESCRIPTION =
+  "Cercles d'intention collectifs, Oracle du sommeil IA, respiration AURORA — ton espace de bien-être au quotidien.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "AROGYA — Soin spirituel collectif mondial + sommeil + AURORA + IA Oracle + animaux",
+    default: "AROGYA — Cercles d'intention, Oracle du sommeil & bien-être",
     template: "%s · AROGYA",
   },
-  description: "Soin spirituel collectif mondial + sommeil + AURORA + IA Oracle + animaux",
+  description: SITE_DESCRIPTION,
   applicationName: "AROGYA",
   authors: [{ name: "SASU PURAMA" }],
   alternates: { canonical: "/" },
   openGraph: {
-    title: "AROGYA — Soin spirituel collectif mondial + sommeil + AURORA + IA Oracle + animaux",
-    description: "Soin spirituel collectif mondial + sommeil + AURORA + IA Oracle + animaux",
+    title: "AROGYA — Cercles d'intention, Oracle du sommeil & bien-être",
+    description: SITE_DESCRIPTION,
     type: "website",
     locale: "fr_FR",
     siteName: "AROGYA",
@@ -34,7 +42,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "AROGYA",
-    description: "Soin spirituel collectif mondial + sommeil + AURORA + IA Oracle + animaux",
+    description: SITE_DESCRIPTION,
     images: ["/api/og"],
   },
   robots: { index: true, follow: true },
@@ -42,8 +50,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#10B981",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0A0A0F" },
+    { media: "(prefers-color-scheme: light)", color: "#FAFAF8" },
+  ],
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -61,8 +72,16 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <PosthogProvider>{children}</PosthogProvider>
-        <CookieBanner />
+        <ThemeProvider>
+          <ErrorBoundary>
+            <PosthogProvider>
+              <PageTransition>{children}</PageTransition>
+            </PosthogProvider>
+            <CookieBanner />
+            <InstallBanner />
+            <ServiceWorkerRegistration />
+          </ErrorBoundary>
+        </ThemeProvider>
       </body>
     </html>
   );

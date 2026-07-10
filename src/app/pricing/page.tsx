@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PLANS } from "@/lib/stripe";
+import { PLANS, type BillingPeriod } from "@/lib/stripe";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { CheckoutButton } from "./CheckoutButton";
 
 export const metadata: Metadata = {
   title: "Tarifs",
   description:
-    "Standard 9.99€/mois ou Premium 19.99€/mois. 14 jours d'essai. Annulation à tout moment.",
+    "Un seul plan AROGYA. 9.99€/mois (-10% le premier mois) ou 79.99€/an (-33%). 14 jours d'essai. Annulation à tout moment.",
 };
 
 export const dynamic = "force-dynamic";
+
+const PERKS = [
+  "Cercles d'intention illimités",
+  "Oracle du sommeil IA",
+  "AURORA respiration complet",
+  "C.O.R.E. événements mondiaux",
+  "Parrainage & missions rémunérées",
+];
 
 export default async function PricingPage() {
   const supabase = await getSupabaseServer();
@@ -19,14 +27,18 @@ export default async function PricingPage() {
   } = await supabase.auth.getUser();
   const isAuthed = Boolean(user);
 
-  let activePlan: string | null = null;
+  let activePeriod: string | null = null;
+  let hasSubscription = false;
   if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("plan")
-      .eq("id", user.id)
+    const { data: sub } = await supabase
+      .from("subscriptions")
+      .select("plan, status")
+      .eq("user_id", user.id)
       .maybeSingle();
-    activePlan = profile?.plan ?? null;
+    if (sub && (sub.status === "trialing" || sub.status === "active")) {
+      activePeriod = sub.plan;
+      hasSubscription = true;
+    }
   }
 
   return (
@@ -35,7 +47,7 @@ export default async function PricingPage() {
         <header className="text-center space-y-3">
           <p className="text-xs uppercase tracking-[0.2em] text-[var(--primary)]">Tarifs</p>
           <h1 className="text-4xl sm:text-5xl font-semibold text-[var(--foreground)] leading-tight">
-            Deux plans. Pas de stress.
+            Un seul plan. Tout AROGYA.
           </h1>
           <p className="text-[var(--muted)] max-w-2xl mx-auto">
             14 jours d&apos;essai gratuit. Annulation à tout moment depuis ton espace.
@@ -45,15 +57,17 @@ export default async function PricingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto">
           <PlanCard
-            plan={PLANS.standard}
+            period="monthly"
             isAuthed={isAuthed}
-            activePlan={activePlan}
+            isActive={activePeriod === "monthly"}
+            hasSubscription={hasSubscription}
             highlighted={false}
           />
           <PlanCard
-            plan={PLANS.premium}
+            period="annual"
             isAuthed={isAuthed}
-            activePlan={activePlan}
+            isActive={activePeriod === "annual"}
+            hasSubscription={hasSubscription}
             highlighted={true}
           />
         </div>
@@ -71,8 +85,14 @@ export default async function PricingPage() {
             </li>
             <li>
               <strong className="text-[var(--foreground)]">Annulation :</strong> en un
-              clic depuis <span className="font-mono">/parametres</span>. Aucune
-              question, aucun ticket support à ouvrir.
+              clic depuis <span className="font-mono">/parametres/abonnement</span>.
+              Aucune question, aucun ticket support à ouvrir.
+            </li>
+            <li>
+              <strong className="text-[var(--foreground)]">Sans abonnement après
+              l&apos;essai :</strong> tu gardes un accès en lecture (historique, cercles
+              passés) mais ne peux plus créer ni rejoindre de session tant que tu ne
+              t&apos;abonnes pas.
             </li>
           </ul>
           <p className="text-xs text-[var(--muted)] pt-2 border-t border-[var(--border)]">
@@ -95,18 +115,24 @@ export default async function PricingPage() {
 }
 
 function PlanCard({
-  plan,
+  period,
   isAuthed,
-  activePlan,
+  isActive,
+  hasSubscription,
   highlighted,
 }: {
-  plan: (typeof PLANS)[keyof typeof PLANS];
+  period: BillingPeriod;
   isAuthed: boolean;
-  activePlan: string | null;
+  isActive: boolean;
+  hasSubscription: boolean;
   highlighted: boolean;
 }) {
-  const isActive = activePlan === plan.code;
+  const plan = PLANS[period];
   const priceEuro = (plan.priceCents / 100).toFixed(2).replace(".", ",");
+  const promoEuro = plan.promoFirstCents
+    ? (plan.promoFirstCents / 100).toFixed(2).replace(".", ",")
+    : null;
+
   return (
     <article
       className={`glass p-6 sm:p-7 space-y-4 ${
@@ -116,21 +142,29 @@ function PlanCard({
       <header className="space-y-1">
         {highlighted && (
           <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--secondary)]">
-            ⭐ Recommandé
+            ⭐ -33% à l&apos;année
           </p>
         )}
         <h2 className="text-2xl font-semibold text-[var(--foreground)]">{plan.label}</h2>
-        <p className="text-4xl font-semibold text-[var(--foreground)]">
-          {priceEuro}€
-          <span className="text-base text-[var(--muted)] font-normal"> /mois</span>
-        </p>
-        <p className="text-xs text-[var(--primary)]">
-          {plan.trialDays} jours d&apos;essai gratuit
-        </p>
+        {promoEuro ? (
+          <p className="space-y-0.5">
+            <span className="block text-sm text-[var(--muted)] line-through">{priceEuro}€</span>
+            <span className="text-4xl font-semibold text-[var(--foreground)]">
+              {promoEuro}€
+              <span className="text-base text-[var(--muted)] font-normal"> le premier mois</span>
+            </span>
+          </p>
+        ) : (
+          <p className="text-4xl font-semibold text-[var(--foreground)]">
+            {priceEuro}€
+            <span className="text-base text-[var(--muted)] font-normal"> /an</span>
+          </p>
+        )}
+        <p className="text-xs text-[var(--primary)]">{plan.trialDays} jours d&apos;essai gratuit</p>
       </header>
 
       <ul className="space-y-2 text-sm">
-        {plan.perks.map((perk) => (
+        {PERKS.map((perk) => (
           <li key={perk} className="flex items-start gap-2 text-[var(--foreground)]">
             <span aria-hidden="true" className="text-[var(--secondary)] mt-0.5">
               ✓
@@ -142,16 +176,23 @@ function PlanCard({
 
       {isActive ? (
         <Link
-          href="/parametres"
+          href="/parametres/abonnement"
           className="block text-center px-5 py-3 rounded-full bg-[var(--secondary)]/15 text-[var(--secondary)] font-medium"
         >
           Plan actif · Gérer
         </Link>
+      ) : hasSubscription ? (
+        <Link
+          href="/parametres/abonnement"
+          className="block text-center px-5 py-3 rounded-full bg-[var(--surface)] text-[var(--muted)] font-medium"
+        >
+          Changer depuis mon espace
+        </Link>
       ) : isAuthed ? (
-        <CheckoutButton plan={plan.code} highlighted={highlighted} />
+        <CheckoutButton period={period} highlighted={highlighted} />
       ) : (
         <Link
-          href={`/signup?plan=${plan.code}`}
+          href={`/signup?period=${period}`}
           className={`block text-center w-full ${highlighted ? "btn-primary" : "btn-secondary"}`}
         >
           Démarrer mon essai

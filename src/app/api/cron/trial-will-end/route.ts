@@ -98,10 +98,10 @@ async function run(request: NextRequest) {
 <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#0A0A0F;color:#F5F5FA">
   <h1 style="color:${primary};font-size:28px;margin:0 0 16px">Ton essai se termine le ${formattedDate}</h1>
   <p>Bonjour ${firstName || "à toi"},</p>
-  <p>Trois jours encore avant la fin de ton essai AROGYA. Si l'expérience t'a plu, ton abonnement <strong>${sub.plan === "premium" ? "Premium" : "Standard"}</strong> prendra le relais automatiquement.</p>
+  <p>Trois jours encore avant la fin de ton essai AROGYA. Si l'expérience t'a plu, ton abonnement <strong>${sub.plan === "annual" ? "annuel" : "mensuel"}</strong> prendra le relais automatiquement.</p>
   <p>Tu peux ajuster ou annuler à tout moment depuis ton espace.</p>
   <p style="text-align:center;margin:32px 0">
-    <a href="https://arogya.purama.dev/parametres" style="display:inline-block;padding:12px 28px;background:${primary};color:white;text-decoration:none;border-radius:24px">Gérer mon abonnement</a>
+    <a href="https://arogya.purama.dev/parametres/abonnement" style="display:inline-block;padding:12px 28px;background:${primary};color:white;text-decoration:none;border-radius:24px">Gérer mon abonnement</a>
   </p>
   <p style="font-size:13px;opacity:0.6;margin-top:32px">SASU PURAMA · 8 Rue Chapelle · 25560 Frasne.</p>
 </div>`,

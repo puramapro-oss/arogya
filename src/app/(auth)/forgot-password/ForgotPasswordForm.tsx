@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { ROUTES } from "@/lib/routes";
 import { getSupabaseBrowser } from "@/lib/supabase";
 
 const schema = z.object({ email: z.string().email("Adresse email invalide.") });
@@ -30,7 +31,7 @@ export function ForgotPasswordForm() {
     try {
       const supabase = getSupabaseBrowser();
       const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-        redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
+        redirectTo: `${window.location.origin}${ROUTES.callback}?next=${ROUTES.resetPassword}`,
       });
       if (error) {
         setFormError("Impossible d'envoyer le lien. Réessaie dans un instant.");

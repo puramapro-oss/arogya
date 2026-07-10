@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
+import { ROUTES } from "@/lib/routes";
 import { SignupForm } from "./SignupForm";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ interface SignupPageProps {
 
 export default async function SignupPage({ searchParams }: SignupPageProps) {
   const { next, ref } = await searchParams;
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/onboarding";
+  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : ROUTES.onboarding;
   const appleMocked = process.env.MOCK_APPLE_AUTH === "true";
 
   return (
@@ -28,7 +29,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
         <>
           Tu as déjà un compte ?{" "}
           <Link
-            href={`/auth/login${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`}
+            href={`${ROUTES.login}${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`}
             className="font-medium text-[var(--primary)] hover:underline"
           >
             Connecte-toi

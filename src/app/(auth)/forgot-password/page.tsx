@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard } from "@/components/auth/AuthCard";
+import { ROUTES } from "@/lib/routes";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export default function ForgotPasswordPage() {
       footer={
         <>
           De retour ?{" "}
-          <Link href="/auth/login" className="font-medium text-[var(--primary)] hover:underline">
+          <Link href={ROUTES.login} className="font-medium text-[var(--primary)] hover:underline">
             Connecte-toi
           </Link>
         </>

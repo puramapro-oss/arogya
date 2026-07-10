@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { ROUTES } from "@/lib/routes";
 import { getSupabaseBrowser } from "@/lib/supabase";
 
 export interface OAuthButtonsProps {
-  /** Where to send the user after the OAuth dance. Default `/app`. */
+  /** Where to send the user after the OAuth dance. Default `ROUTES.dashboard`. */
   next?: string;
   /** When true, the Apple button is rendered but disabled with "bientôt disponible". */
   appleMocked?: boolean;
 }
 
-export function OAuthButtons({ next = "/app", appleMocked = false }: OAuthButtonsProps) {
+export function OAuthButtons({ next = ROUTES.dashboard, appleMocked = false }: OAuthButtonsProps) {
   const [loading, setLoading] = useState<"google" | "apple" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,7 +21,7 @@ export function OAuthButtons({ next = "/app", appleMocked = false }: OAuthButton
     setLoading(provider);
     try {
       const supabase = getSupabaseBrowser();
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+      const redirectTo = `${window.location.origin}${ROUTES.callback}?next=${encodeURIComponent(next)}`;
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider,
         options: { redirectTo, skipBrowserRedirect: false },

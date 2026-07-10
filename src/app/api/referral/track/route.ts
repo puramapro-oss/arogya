@@ -9,6 +9,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSupabaseServer, getSupabaseServiceClient } from "@/lib/supabase-server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const COOKIE_NAME = "arogya_ref";
 const COOKIE_MAX_AGE = 30 * 24 * 3600; // 30 jours
@@ -16,6 +17,12 @@ const COOKIE_MAX_AGE = 30 * 24 * 3600; // 30 jours
 export async function GET(req: NextRequest) {
   const code = new URL(req.url).searchParams.get("code")?.trim();
   if (!code || !/^[A-Za-z0-9_-]{4,32}$/.test(code)) {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const rate = await checkRateLimit(`referral-track-get:${ip}`);
+  if (!rate.success) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
@@ -41,6 +48,11 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+  }
+
+  const rate = await checkRateLimit(`referral-track:${user.id}`);
+  if (!rate.success) {
+    return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
   }
 
   const json = await req.json().catch(() => ({}));

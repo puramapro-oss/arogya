@@ -63,6 +63,33 @@ export async function askClaude(opts: AskClaudeOptions): Promise<string> {
   return "";
 }
 
+export interface AskClaudeDetailedResult {
+  text: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+/** Comme askClaude(), mais renvoie aussi le modèle + tokens (pour persistance en DB). */
+export async function askClaudeDetailed(opts: AskClaudeOptions): Promise<AskClaudeDetailedResult> {
+  const client = getClient();
+  const model = getModelId(opts.tier ?? "main");
+  const response = await client.messages.create({
+    model,
+    max_tokens: opts.maxTokens ?? 4096,
+    temperature: opts.temperature ?? 0.7,
+    system: opts.systemPrompt,
+    messages: opts.messages.map((m) => ({ role: m.role, content: m.content })),
+  });
+  const block = response.content[0];
+  return {
+    text: block && block.type === "text" ? block.text : "",
+    model,
+    inputTokens: response.usage.input_tokens,
+    outputTokens: response.usage.output_tokens,
+  };
+}
+
 export async function askClaudeJSON<T>(
   opts: AskClaudeOptions & { schemaHint: string }
 ): Promise<T> {

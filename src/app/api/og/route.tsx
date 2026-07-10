@@ -10,7 +10,9 @@ const SECONDARY = process.env.NEXT_PUBLIC_SECONDARY_COLOR ?? "#06B6D4";
 export async function GET(request: Request): Promise<Response> {
   const { searchParams } = new URL(request.url);
   const titleRaw = searchParams.get("title") ?? "AROGYA";
-  const subtitleRaw = searchParams.get("subtitle") ?? "Soin spirituel collectif mondial + sommeil + AURORA + IA Oracle + animaux";
+  const subtitleRaw =
+    searchParams.get("subtitle") ??
+    "Cercles d'intention collectifs, Oracle du sommeil IA, respiration AURORA.";
 
   const title = titleRaw.slice(0, 80);
   const subtitle = subtitleRaw.slice(0, 160);

@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { traduireErreurAuth } from "@/lib/auth-errors";
 import { getSupabaseBrowser } from "@/lib/supabase";
 
 const schema = z.object({
@@ -46,7 +47,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
         password: parsed.data.password,
       });
       if (error) {
-        setErrors({ form: traduireErreur(error.message) });
+        setErrors({ form: traduireErreurAuth(error.message, "login") });
         setLoading(false);
         return;
       }
@@ -94,18 +95,4 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       </Button>
     </form>
   );
-}
-
-function traduireErreur(raw: string): string {
-  const lower = raw.toLowerCase();
-  if (lower.includes("invalid login") || lower.includes("invalid credentials")) {
-    return "Email ou mot de passe incorrect. Vérifie tes identifiants.";
-  }
-  if (lower.includes("email not confirmed")) {
-    return "Email pas encore confirmé. Vérifie ta boîte de réception.";
-  }
-  if (lower.includes("rate limit")) {
-    return "Trop de tentatives. Réessaie dans quelques minutes.";
-  }
-  return "Connexion impossible. Réessaie ou utilise « Mot de passe oublié ».";
 }

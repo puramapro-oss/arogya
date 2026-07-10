@@ -9,6 +9,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServer } from "@/lib/supabase-server";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,11 @@ async function handle(_request: NextRequest) {
       { error: "Authentification requise pour exporter tes données." },
       { status: 401 }
     );
+  }
+
+  const rate = await checkRateLimit(`rgpd-export:${user.id}`);
+  if (!rate.success) {
+    return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
   }
 
   try {

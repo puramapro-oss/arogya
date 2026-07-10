@@ -6,6 +6,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { createPortalSession, isStripeMocked } from "@/lib/stripe";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   const supabase = await getSupabaseServer();
@@ -14,8 +15,13 @@ export async function POST(req: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
 
+  const rate = await checkRateLimit(`stripe-portal:${user.id}`);
+  if (!rate.success) {
+    return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
+  }
+
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
-  const returnUrl = `${baseUrl}/app/abonnement`;
+  const returnUrl = `${baseUrl}/parametres/abonnement`;
 
   const { data: sub } = await supabase
     .from("subscriptions")

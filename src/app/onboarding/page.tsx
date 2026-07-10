@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { ROUTES } from "@/lib/routes";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { OnboardingFlow } from "./OnboardingFlow";
 
@@ -16,7 +17,7 @@ export default async function OnboardingPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth/login?next=/onboarding");
+    redirect(`${ROUTES.login}?next=${ROUTES.onboarding}`);
   }
 
   const { data: profile } = await supabase
@@ -26,7 +27,7 @@ export default async function OnboardingPage() {
     .maybeSingle();
 
   if (profile?.tutorial_completed === true) {
-    redirect("/app");
+    redirect(ROUTES.dashboard);
   }
 
   return <OnboardingFlow defaultName={profile?.full_name ?? ""} />;

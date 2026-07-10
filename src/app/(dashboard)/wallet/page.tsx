@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { ROUTES } from "@/lib/routes";
+import { WithdrawDialog } from "./WithdrawDialog";
 
 export const metadata: Metadata = {
   title: "Wallet",
@@ -16,9 +18,9 @@ export default async function WalletPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/wallet");
+  if (!user) redirect(`${ROUTES.login}?next=/wallet`);
 
-  const [{ data: profile }, { data: wallet }, { data: txs }] = await Promise.all([
+  const [{ data: profile }, { data: wallet }, { data: txs }, { data: availableRaw }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase
       .from("wallets")
@@ -31,6 +33,11 @@ export default async function WalletPage() {
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(20),
+    // Client SSR ne peut pas appeler une RPC SECURITY DEFINER cross-schema
+    // arbitraire côté anon/authenticated sans exposer la fonction en RLS —
+    // ici GRANT explicite à `authenticated` (migration 004) donc l'appel via
+    // le client user (RLS-safe, lit seulement SON propre solde) est correct.
+    supabase.rpc("wallet_available_cash_cents", { p_user_id: user.id }),
   ]);
 
   const displayName =
@@ -42,6 +49,10 @@ export default async function WalletPage() {
     0) as number;
   const totalEarnedCents = ((wallet as { total_earned_cents?: number } | null)?.total_earned_cents ??
     0) as number;
+  // Fail closed : si la RPC échoue/retourne null, ne jamais présumer que tout
+  // le solde est disponible (0 disponible plutôt que fuite d'un solde verrouillé).
+  const availableCents = (availableRaw ?? 0) as number;
+  const lockedCents = Math.max(0, cashCents - availableCents);
   const transactions = (txs ?? []) as Array<{
     id: string;
     type: string;
@@ -63,21 +74,37 @@ export default async function WalletPage() {
         </header>
 
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="glass p-6">
-            <p className="text-xs uppercase tracking-wider text-[var(--muted)] mb-1">Cash</p>
-            <p className="text-3xl font-semibold gradient-text">
-              {(cashCents / 100).toFixed(2).replace(".", ",")} €
-            </p>
-            <p className="text-xs text-[var(--muted)] mt-2">
-              Total gagné depuis l&apos;inscription : {(totalEarnedCents / 100).toFixed(2).replace(".", ",")} €
-            </p>
+          <div className="glass p-6 space-y-3">
+            <div>
+              <p className="text-xs uppercase tracking-wider text-[var(--muted)] mb-1">Cash</p>
+              <p className="text-3xl font-semibold gradient-text">
+                {(cashCents / 100).toFixed(2).replace(".", ",")} €
+              </p>
+              <p className="text-xs text-[var(--muted)] mt-2">
+                Total gagné depuis l&apos;inscription : {(totalEarnedCents / 100).toFixed(2).replace(".", ",")} €
+              </p>
+              {lockedCents > 0 && (
+                <p className="text-xs text-[var(--muted)] mt-1">
+                  Dont {(lockedCents / 100).toFixed(2).replace(".", ",")} € verrouillés 30 jours
+                  (délai de rétractation).
+                </p>
+              )}
+            </div>
+            <WithdrawDialog availableCents={availableCents} />
           </div>
           <div className="glass p-6">
             <p className="text-xs uppercase tracking-wider text-[var(--muted)] mb-1">Points</p>
             <p className="text-3xl font-semibold gradient-text">{points.toLocaleString("fr-FR")}</p>
             <p className="text-xs text-[var(--muted)] mt-2">
-              Échange tes points contre des réductions ou tickets.
+              Échange tes points contre des récompenses.
             </p>
+            <Link
+              href={ROUTES.boutique}
+              className="inline-block mt-3 text-xs text-[var(--primary)] hover:underline"
+              data-testid="wallet-boutique-link"
+            >
+              Voir la boutique →
+            </Link>
           </div>
         </section>
 

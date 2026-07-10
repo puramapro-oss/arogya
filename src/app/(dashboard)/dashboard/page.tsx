@@ -68,20 +68,23 @@ export default async function DashboardPage() {
           />
         </section>
 
-        <section className="glass p-6">
-          <h2 className="text-xl font-semibold mb-4">Bienvenue dans {"AROGYA"}</h2>
-          <p className="text-[var(--muted)] mb-4">
-            C&apos;est ici que tu construis l&apos;UI principale de ton app après bootstrap.
-            Remplace ce placeholder avec les features définies dans ton BRIEF.md.
-          </p>
-          <div className="flex gap-3">
-            <Link href="/pricing" className="btn-secondary">
-              Voir les plans
-            </Link>
-            <Link href="/parametres" className="btn-secondary">
-              Paramètres
-            </Link>
-          </div>
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Link href="/cercles" className="glass glass-hover p-6 block">
+            <h2 className="text-xl font-semibold mb-2 text-[var(--foreground)]">
+              Cercles d&apos;intention
+            </h2>
+            <p className="text-[var(--muted)] text-sm">
+              Rejoins un cercle ouvert ou crée le tien. Soutien collectif en direct.
+            </p>
+          </Link>
+          <Link href="/oracle-sommeil" className="glass glass-hover p-6 block">
+            <h2 className="text-xl font-semibold mb-2 text-[var(--foreground)]">
+              Oracle du sommeil
+            </h2>
+            <p className="text-[var(--muted)] text-sm">
+              Toutes tes questions sur le sommeil, sans jargon, sans jugement.
+            </p>
+          </Link>
         </section>
       </main>
     </>

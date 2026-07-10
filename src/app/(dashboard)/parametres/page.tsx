@@ -22,7 +22,7 @@ export default async function ParametresPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/login?next=/parametres");
+  if (!user) redirect("/login?next=/parametres");
 
   // On ramène le dernier état par consent_type pour cet user (audit trail)
   const { data: rows } = await supabase
@@ -45,13 +45,24 @@ export default async function ParametresPage() {
   return (
     <main className="min-h-screen bg-[var(--background)] py-10 px-4">
       <div className="max-w-3xl mx-auto">
-        <Link href="/app" className="text-sm text-[var(--muted)] hover:text-[var(--foreground)]">
+        <Link href="/dashboard" className="text-sm text-[var(--muted)] hover:text-[var(--foreground)]">
           ← Retour
         </Link>
         <h1 className="font-semibold text-4xl text-[var(--foreground)] mt-3 mb-2">Paramètres</h1>
         <p className="text-[var(--muted)] mb-10">
           Connecté en tant que <strong className="text-[var(--foreground)]">{user.email}</strong>.
         </p>
+
+        <Link
+          href="/parametres/abonnement"
+          className="glass glass-hover flex items-center justify-between p-5 mb-8 rounded-[var(--radius-lg)]"
+        >
+          <span>
+            <span className="block font-medium text-[var(--foreground)]">Abonnement</span>
+            <span className="block text-sm text-[var(--muted)]">Essai, facturation, annulation</span>
+          </span>
+          <span aria-hidden="true" className="text-[var(--muted)]">→</span>
+        </Link>
 
         <ParametresControls initial={initial} />
 
