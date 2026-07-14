@@ -160,7 +160,11 @@ body::before {
 /* Buttons utility */
 .btn-primary {
   background: var(--gradient-primary);
-  color: white;
+  /* Texte foncé fixe (pas var(--background), qui devient clair en thème light
+     et redeviendrait illisible) : --primary/--secondary sont trop clairs pour
+     du blanc (contraste WCAG mesuré 2.4-2.5 < seuil AA 4.5, audit Lighthouse
+     P6) — #0A0A0F donne >7:1 sur les deux, quel que soit le thème actif. */
+  color: #0A0A0F;
   font-weight: 600;
   padding: 0.75rem 1.5rem;
   border-radius: var(--radius-pill);

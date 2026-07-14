@@ -15,9 +15,8 @@ export const dynamic = "force-dynamic";
 const PERKS = [
   "Cercles d'intention illimités",
   "Oracle du sommeil IA",
-  "AURORA respiration complet",
-  "C.O.R.E. événements mondiaux",
-  "Parrainage & missions rémunérées",
+  "Wallet & parrainage rémunéré (retrait IBAN)",
+  "Boutique de récompenses",
 ];
 
 export default async function PricingPage() {

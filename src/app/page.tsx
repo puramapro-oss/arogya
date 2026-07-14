@@ -23,7 +23,7 @@ export default async function HomePage() {
       <div className="glass max-w-md w-full p-10 flex flex-col items-center gap-8 text-center">
         <div className="flex flex-col items-center gap-3">
           <div
-            className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold text-white"
+            className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold text-[#0A0A0F]"
             style={{ background: "var(--gradient-primary)" }}
             aria-hidden
           >
@@ -31,7 +31,7 @@ export default async function HomePage() {
           </div>
           <h1 className="text-3xl font-semibold gradient-text">{"AROGYA"}</h1>
           <p className="text-sm text-[color:var(--muted)] max-w-xs">
-            {"Cercles d'intention collectifs, Oracle du sommeil IA, respiration AURORA."}
+            {"Cercles d'intention collectifs, Oracle du sommeil IA, wallet & parrainage."}
           </p>
         </div>
 

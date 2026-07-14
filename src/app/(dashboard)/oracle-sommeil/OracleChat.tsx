@@ -85,7 +85,7 @@ export function OracleChat({ conversationId, initialMessages, canAct }: OracleCh
             <div
               className={`max-w-[85%] rounded-[var(--radius-md)] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
                 m.role === "user"
-                  ? "bg-[var(--primary)] text-white"
+                  ? "bg-[var(--primary)] text-[#0A0A0F]"
                   : "bg-[var(--surface)] text-[var(--foreground)]"
               }`}
             >
@@ -129,7 +129,7 @@ export function OracleChat({ conversationId, initialMessages, canAct }: OracleCh
             type="submit"
             disabled={sending || !input.trim()}
             aria-label="Envoyer"
-            className="w-11 h-11 shrink-0 rounded-full bg-[var(--primary)] text-white flex items-center justify-center disabled:opacity-50"
+            className="w-11 h-11 shrink-0 rounded-full bg-[var(--primary)] text-[#0A0A0F] flex items-center justify-center disabled:opacity-50"
             data-testid="oracle-send"
           >
             <Send size={18} strokeWidth={1.5} />

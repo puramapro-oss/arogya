@@ -233,6 +233,20 @@ User de test supprimé après coup. Re-vérifié : `tsc` 0 err, `build` exit 0, 
 
 **P6 est maintenant intégralement clos pour tout ce qui était planifié cette session** : qa-agent+security-agent audités, 2 CRITICAL trouvées ET corrigées ET vérifiées en conditions réelles, tous les HIGH/MEDIUM traités (rate limit réel, CSP/HSTS, disclaimer centralisé, détection de détresse, test 375px, fichiers >300 lignes découpés, convention export tranchée). **Restent non commencés** (à traiter en session dédiée, hors du périmètre de cette passe) : Lighthouse >90, audit 21 personas, audit wording exhaustif ligne par ligne. B3 (crédit Anthropic) reste différé sur consigne explicite — pas re-testé en réel.
 
+## 📅 Session 2026-07-14 — Lighthouse, audit wording, 21 personas, commit P1bis-P6
+
+**Lighthouse** : `.lighthouserc.js` créé (n'existait pas), audité `/`, `/pricing`, `/ecosystem`, `/aide` en build prod. 1er run : accessibility 92-96, cause = texte blanc sur boutons `bg-primary`/`bg-secondary`/gradient échouait le contraste WCAG AA (ratio réel 2.43-2.54 mesuré, vs 4.5 requis — une couleur brand vive peut sembler assez sombre à l'œil sans l'être réellement, cf nouvelle entrée `PATTERNS.md`). Fixé dans 13 fichiers (texte→`#0A0A0F` littéral, pas `var(--background)` qui casserait le contraste en thème `.light`). Étendu à 6 liens inline `hover:underline`-only→`underline` permanent (WCAG 1.4.1). **Scores finaux (3e run) : perf 100 / accessibility 100 / best-practices 96 / seo 100 sur les 4 pages.**
+
+**Audit wording** : 0 terme médical interdit trouvé. Trouvé et corrigé : "AURORA"/"C.O.R.E."/"missions rémunérées" — 3 features JAMAIS construites mais annoncées dans `PERKS` de `/pricing` (un **plan payant**) + 4 autres fichiers (meta, OG, manifest, accueil). "AURORA" avait été introduit par moi-même par erreur le 2026-07-10 (fix du placeholder "+ animaux") sans vérifier que c'était une feature réelle — leçon retenue dans `ERRORS.md` : toujours vérifier sa propre correction de contenu comme n'importe quel contenu suspect. 7 fichiers corrigés.
+
+**21 personas** : `tests/client-sim-21.spec.ts` écrit. Un premier rapport de subagent tester annonçait 18 PASS/3 N/A/0 FAIL — jamais fiable tant que non ré-exécuté moi-même. En relançant réellement la suite, 11 échecs sont apparus : la majorité étaient des bugs de TEST (testids inventés, colonnes DB inexistantes, bandeau cookies qui bloque les clics — piège déjà documenté dans `PATTERNS.md` mais pas appliqué dans le rewrite initial), mais 2 étaient de VRAIS bugs CRITICAL :
+- `lib/distress-detection.ts` ne détectait pas "Je veux me tuer" (formulation la plus directe) — regex corrigée + vérifiée.
+- `handle_new_user()` (trigger Postgres) ne copiait jamais `referred_by_code` vers `profiles` — **aucun parrainage n'a jamais fonctionné depuis le lancement**. Migration `009_fix_referral_capture.sql` écrite, **non déployée** (VPS SSH down, 3 tentatives sur ~10 min). Test P5 marqué `test.fixme()`.
+
+Après rebuild+restart serveur (piège : les fixes ne sont pas pris en compte tant que `npm run start` n'est pas relancé après un `npm run build`) : régression complète **41 passed, 4 skipped, 0 failed**.
+
+Re-vérifié après Lighthouse+wording+21 personas : `tsc --noEmit` 0 err, `npm run build` exit 0.
+
 ## Scripts créés
 
 - `scripts/run-migration.mjs` : exécute SQL sur PG via le module `pg` (sans psql) — ne marche pas via Supavisor pooler exposé sur 5432, mais utile en interne

@@ -50,7 +50,7 @@ export function InstallBanner() {
         style={{ background: "var(--gradient-primary)" }}
         aria-hidden="true"
       >
-        <Download size={18} className="text-white" strokeWidth={1.5} />
+        <Download size={18} className="text-[#0A0A0F]" strokeWidth={1.5} />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-[var(--foreground)]">Installer AROGYA</p>

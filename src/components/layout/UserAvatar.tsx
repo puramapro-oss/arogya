@@ -29,7 +29,7 @@ export function UserAvatar({ name, email }: UserAvatarProps) {
       className="group flex items-center gap-2 rounded-full pl-1 pr-3 py-1 hover:bg-[var(--surface-glass)] transition-colors"
     >
       <span
-        className="grid place-items-center w-8 h-8 rounded-full text-xs font-medium text-white shadow-[var(--shadow-soft)]"
+        className="grid place-items-center w-8 h-8 rounded-full text-xs font-medium text-[#0A0A0F] shadow-[var(--shadow-soft)]"
         style={{ background: "var(--gradient-primary)" }}
         aria-hidden="true"
       >

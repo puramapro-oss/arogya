@@ -94,7 +94,7 @@ export function CreateCircleForm({ disabled }: { disabled: boolean }) {
               data-testid={`circle-category-${c}`}
               className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                 category === c
-                  ? "bg-[var(--primary)] text-white border-[var(--primary)]"
+                  ? "bg-[var(--primary)] text-[#0A0A0F] border-[var(--primary)]"
                   : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
               }`}
             >
@@ -115,7 +115,7 @@ export function CreateCircleForm({ disabled }: { disabled: boolean }) {
               data-testid={`circle-capacity-${cap}`}
               className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                 capacity === cap
-                  ? "bg-[var(--secondary)] text-white border-[var(--secondary)]"
+                  ? "bg-[var(--secondary)] text-[#0A0A0F] border-[var(--secondary)]"
                   : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
               }`}
             >
@@ -136,7 +136,7 @@ export function CreateCircleForm({ disabled }: { disabled: boolean }) {
               data-testid={`circle-duration-${d}`}
               className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                 duration === d
-                  ? "bg-[var(--secondary)] text-white border-[var(--secondary)]"
+                  ? "bg-[var(--secondary)] text-[#0A0A0F] border-[var(--secondary)]"
                   : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)]"
               }`}
             >

@@ -18,7 +18,7 @@ const inter = Inter({
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://arogya.purama.dev";
 
 const SITE_DESCRIPTION =
-  "Cercles d'intention collectifs, Oracle du sommeil IA, respiration AURORA — ton espace de bien-être au quotidien.";
+  "Cercles d'intention collectifs, Oracle du sommeil IA, wallet & parrainage — ton espace de bien-être au quotidien.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

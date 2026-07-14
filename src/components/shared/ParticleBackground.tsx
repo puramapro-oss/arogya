@@ -17,7 +17,7 @@ interface ParticleBackgroundProps {
 
 /**
  * Fond animé multisensoriel (BRIEF module 22) — opt-in par écran, jamais monté globalement
- * (coût WebGL/bundle réservé aux écrans immersifs : cercles d'intention, sommeil, AURORA).
+ * (coût WebGL/bundle réservé aux écrans immersifs : cercles d'intention, sommeil).
  * Fallback CSS statique si WebGL indisponible, respecte prefers-reduced-motion, se met en
  * pause quand l'onglet est masqué.
  */

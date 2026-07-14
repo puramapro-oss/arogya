@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "AROGYA — Cercles d'intention, Oracle du sommeil & bien-être",
     short_name: "AROGYA",
     description:
-      "Cercles d'intention collectifs, Oracle du sommeil IA, respiration AURORA — ton espace de bien-être au quotidien.",
+      "Cercles d'intention collectifs, Oracle du sommeil IA, wallet & parrainage — ton espace de bien-être au quotidien.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

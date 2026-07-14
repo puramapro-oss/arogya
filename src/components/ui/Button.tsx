@@ -15,11 +15,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
+// Texte foncé (pas blanc) sur primary/secondary : #06B6D4 et #10B981 sont trop
+// clairs pour du texte blanc (contraste WCAG mesuré 2.4-2.5, sous le seuil AA
+// 4.5 — trouvé via audit Lighthouse P6). #0A0A0F (déjà --background) donne
+// >7:1 sur les deux, sans changer les couleurs de marque utilisées ailleurs.
 const variantStyles: Record<Variant, string> = {
   primary:
-    "bg-[var(--secondary)] text-[#FFFFFF] hover:bg-[var(--secondary-soft)] active:scale-[0.98] shadow-[var(--shadow-soft)]",
+    "bg-[var(--secondary)] text-[#0A0A0F] hover:bg-[var(--secondary-soft)] active:scale-[0.98] shadow-[var(--shadow-soft)]",
   secondary:
-    "bg-[var(--primary)] text-white hover:bg-[var(--primary-soft)] active:scale-[0.98] shadow-[var(--shadow-soft)]",
+    "bg-[var(--primary)] text-[#0A0A0F] hover:bg-[var(--primary-soft)] active:scale-[0.98] shadow-[var(--shadow-soft)]",
   outline:
     "bg-transparent border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--surface)] active:scale-[0.98]",
   ghost:

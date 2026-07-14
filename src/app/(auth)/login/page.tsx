@@ -30,7 +30,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           Pas encore de compte ?{" "}
           <Link
             href={`${ROUTES.signup}${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`}
-            className="font-medium text-[var(--primary)] hover:underline"
+            className="font-medium text-[var(--primary)] underline"
           >
             Crée le tien
           </Link>

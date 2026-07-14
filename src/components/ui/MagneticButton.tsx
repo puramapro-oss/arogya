@@ -42,8 +42,10 @@ export function MagneticButton({
   }
 
   const resetOffset = () => setOffset({ x: 0, y: 0 });
+  // Texte foncé fixe, pas blanc : --primary/--secondary sont trop clairs pour
+  // du blanc (contraste WCAG mesuré 2.4-2.5 < seuil AA 4.5, audit Lighthouse P6).
   const className_ = cn(
-    "inline-flex items-center justify-center px-6 py-3 rounded-[var(--radius-pill)] font-medium text-white",
+    "inline-flex items-center justify-center px-6 py-3 rounded-[var(--radius-pill)] font-medium text-[#0A0A0F]",
     className
   );
   const style = { background: "var(--gradient-primary)" };

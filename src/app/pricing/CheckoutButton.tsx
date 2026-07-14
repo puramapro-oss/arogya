@@ -42,7 +42,7 @@ export function CheckoutButton({
         onClick={start}
         disabled={busy}
         className={`w-full text-center px-5 py-3 rounded-full font-medium transition-opacity disabled:opacity-60 hover:opacity-90 ${
-          highlighted ? "bg-[var(--primary)] text-white" : "bg-[var(--secondary)] text-white"
+          highlighted ? "bg-[var(--primary)] text-[#0A0A0F]" : "bg-[var(--secondary)] text-[#0A0A0F]"
         }`}
       >
         {busy ? "Redirection…" : "Démarrer mon essai"}

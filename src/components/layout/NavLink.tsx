@@ -38,7 +38,7 @@ export function NavLink({
         "px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors",
         isActive
           ? cn(
-              "bg-[var(--primary)] text-white font-medium",
+              "bg-[var(--primary)] text-[#0A0A0F] font-medium",
               activeClassName,
             )
           : cn("text-[var(--foreground)] hover:bg-[var(--surface-glass)]"),

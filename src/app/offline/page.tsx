@@ -10,7 +10,7 @@ export default function OfflinePage() {
     <main className="min-h-screen flex flex-col items-center justify-center px-6 py-12 text-center">
       <div className="glass max-w-md w-full p-10 flex flex-col items-center gap-4">
         <div
-          className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold text-white"
+          className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold text-[#0A0A0F]"
           style={{ background: "var(--gradient-primary)" }}
           aria-hidden
         >

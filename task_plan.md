@@ -224,9 +224,9 @@ Voir BRIEF.md + AROGYA-BRIEF.md. Phasage proposé (validé 2026-05-05, complét�
 ## P6 — QA + Security + Compliance
 - [x] qa-agent (22 points) sur tous les modules — verdict BLOCK (2026-07-10), détails ci-dessous
 - [x] security-agent (RGPD, RLS, CSP) — verdict BLOCK (2026-07-10), 2 CRITICAL trouvées, détails ci-dessous
-- [ ] Lighthouse > 90 (perf, a11y, SEO)
-- [ ] **Audit wording compliance** : zéro "guérir/soigner/traiter", disclaimer 112 partout
-- [ ] 21 personas testés
+- [x] Lighthouse > 90 (perf, a11y, SEO) — **fait 2026-07-14**, détails ci-dessous
+- [x] **Audit wording compliance** — **fait 2026-07-14**, détails ci-dessous
+- [x] 21 personas testés — **fait 2026-07-14**, détails ci-dessous. 2 CRITICAL trouvées et corrigées en route (détection de détresse, capture parrainage) — 1 déployée+vérifiée, 1 écrite mais bloquée sur SSH VPS
 - [ ] Accessibilité aveugles/sourds/muets
 
 ### ✅ CRITICAL déployées et vérifiées (2026-07-10, VPS SSH revenu après ~1h d'indisponibilité intermittente)
@@ -263,8 +263,24 @@ User de test supprimé après vérification (cascade). Re-vérifié après dépl
   - `cercles/[id]/CircleRoom.tsx` (321→248 lignes) : panneau "cercle en direct" extrait dans `CircleLivePanel.tsx`, panneau "cercle terminé" (formulaire ressenti) extrait dans `CircleClosedPanel.tsx`. `CircleRoom.tsx` garde l'orchestration (state, Realtime, callbacks).
   - Re-vérifié après les 2 splits : `tsc --noEmit` 0 err, `npm run build` exit 0, `tests/wallet-referral.spec.ts` 2/2 + `tests/e2e-core.spec.ts` 22/23 (seul échec : étape Oracle sommeil, B3 différé — attendu, pas une régression) + `tests/smoke.spec.ts`+`tests/responsive-375.spec.ts` tous verts.
 
+### ✅ Lighthouse + audit wording (2026-07-14)
+**Lighthouse** : `.lighthouserc.js` créé (absent avant, jamais audité), 4 pages (`/`, `/pricing`, `/ecosystem`, `/aide`), `startServerCommand: npm run start` (build prod, pas `next dev`), `preset: desktop`. 1er run : accessibility 92-96 sur toutes les pages — root cause = texte blanc sur `--primary`/`--secondary`/gradient échouait WCAG AA (ratio réel 2.43-2.54 vs 4.5 requis, cf `PATTERNS.md`). 13 fichiers fixés (texte→`#0A0A0F` littéral, jamais `var(--background)`), 6 liens inline `hover:underline`-only→`underline` permanent (WCAG 1.4.1, `link-in-text-block`). **Scores finaux, 3e run, les 4 pages : performance 100 / accessibility 100 / best-practices 96 / seo 100.**
+
+**Audit wording** : 0 terme médical interdit (guérir/soigner/traiter — jamais trouvé). Par contre trouvé et corrigé : "AURORA"/"C.O.R.E."/"missions rémunérées" annoncés dans `PERKS` de `/pricing` (perk d'un **plan payant**) + repris dans 4 autres fichiers (meta description, OG, manifest, accueil) alors qu'AUCUNE de ces 3 features n'existe dans le code. "AURORA" avait été introduit par erreur dans une correction précédente (2026-07-10, fix du placeholder "+ animaux") sans jamais vérifier qu'il s'agissait d'une feature construite. 7 fichiers corrigés — `PERKS` remplacé par les 4 features réellement livrées.
+
+Re-vérifié après ces 2 lots : `tsc --noEmit` 0 err, `npm run build` exit 0.
+
+### ✅ 21 personas (2026-07-14)
+Suite `tests/client-sim-21.spec.ts` écrite (Playwright, users jetables via API admin Supabase, cleanup systématique). Premier rapport d'un subagent tester annonçait 18 PASS/3 N/A/0 FAIL — **non fiable, jamais ré-exécuté par moi avant d'être accepté**. En relançant réellement la suite (`npx tsc` + `npm run build` + `npx playwright test`), 11 échecs sont apparus : la plupart étaient des bugs du TEST lui-même (testids inventés, colonnes DB inexistantes, sélecteurs ambigus, bandeau cookies qui intercepte les clics — cf `PATTERNS.md`), mais 2 étaient de VRAIS bugs applicatifs CRITICAL :
+- **Détection de détresse cassée** : `detectDistress()` ne matchait pas "Je veux me tuer" (la formulation la plus directe possible) — regex corrigée, rebuild + retest confirmé (`lib/distress-detection.ts`).
+- **Capture de parrainage jamais fonctionnelle** : `handle_new_user()` ne copiait jamais `referred_by_code` vers `profiles` — migration `009_fix_referral_capture.sql` écrite mais **non déployée** (VPS SSH down, 3 tentatives). Test `P5` marqué `test.fixme()` en attendant.
+
+Après tous ces fixes (test + app) et un rebuild+restart du serveur (les fixes distress-detection n'avaient pas été pris en compte tant que le process `npm run start` n'était pas relancé — piège à retenir), régression complète : **41 passed, 4 skipped (P5 fixme, P8/P12-13 N/A, P18 délégué Lighthouse), 0 failed.**
+
+**Piège méthodologique noté pour l'avenir** : ne jamais accepter le rapport PASS/FAIL d'un subagent de test sans ré-exécuter soi-même la suite au moins une fois, en particulier pour des features de sécurité (détresse) ou de revenu (parrainage) — le rapport initial ici était optimiste et aurait laissé 2 bugs CRITICAL non détectés.
+
 ### 🟢 P6 — état final de cette session
-Tous les CRITICAL/HIGH/MEDIUM trouvés par qa-agent + security-agent sont corrigés ET vérifiés (migration 008 déployée, exploit réel testé et bloqué, cf section CRITICAL ci-dessus). **Seuls restants, non commencés cette session** : Lighthouse >90, audit 21 personas, audit wording exhaustif ligne par ligne — à traiter en session dédiée.
+Tous les CRITICAL/HIGH/MEDIUM trouvés par qa-agent + security-agent sont corrigés ET vérifiés (migration 008 déployée, exploit réel testé et bloqué, cf section CRITICAL ci-dessus). Lighthouse >90, audit wording, et 21 personas faits et vérifiés (2026-07-14, voir ci-dessus). **1 CRITICAL supplémentaire trouvée par les 21 personas reste à déployer** : migration 009 (capture parrainage), bloquée sur SSH VPS indisponible — priorité à la reprise de session, même méthodologie de vérification que 008 (user jetable + exploit/vérif réelle).
 
 ## P7 — Mobile Expo
 - [ ] `mkdir mobile && npx create-expo-app@latest .`

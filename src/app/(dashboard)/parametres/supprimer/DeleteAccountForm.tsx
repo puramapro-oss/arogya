@@ -127,7 +127,7 @@ export function CancelDeletionButton() {
         type="button"
         onClick={cancel}
         disabled={busy}
-        className="px-5 py-3 rounded-full bg-[var(--secondary)] text-white font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
+        className="px-5 py-3 rounded-full bg-[var(--secondary)] text-[#0A0A0F] font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
       >
         {busy ? "Annulation…" : "Annuler la suppression"}
       </button>

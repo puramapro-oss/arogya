@@ -100,7 +100,7 @@ export default async function WalletPage() {
             </p>
             <Link
               href={ROUTES.boutique}
-              className="inline-block mt-3 text-xs text-[var(--primary)] hover:underline"
+              className="inline-block mt-3 text-xs text-[var(--primary)] underline"
               data-testid="wallet-boutique-link"
             >
               Voir la boutique →

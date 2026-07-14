@@ -14,12 +14,11 @@
  */
 const DISTRESS_PATTERNS: RegExp[] = [
   /\bsuicid/i,
-  /envie de (me )?(tuer|mourir|disparaitre|disparaître)/i,
-  /(veux|voudrais) (en finir|mourir|disparaitre|disparaître)/i,
+  /(envie de|veux|voudrais|vais)\s+(me\s+)?(tuer|mourir|disparaitre|disparaître|en finir)/i,
   /mettre fin (à|a) (mes jours|ma vie)/i,
   /plus (envie|la force) de vivre/i,
   /(me )?(scarifier|automutiler|mutiler)/i,
-  /pens(é|ées|er) (à |a )?(me )?(tuer|suicide)/i,
+  /pens(é|ées|er) (à |a )?(me )?(tuer|suicide|mourir)/i,
 ];
 
 export function detectDistress(text: string): boolean {

@@ -166,7 +166,7 @@ export function AbonnementActions({ canceled }: { canceled: boolean }) {
         type="button"
         onClick={() => setStep("retention")}
         disabled={busy}
-        className="text-sm text-red-500 hover:underline flex-1 sm:flex-none sm:self-center"
+        className="text-sm text-red-500 underline flex-1 sm:flex-none sm:self-center"
       >
         Annuler mon abonnement
       </button>

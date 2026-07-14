@@ -28,7 +28,7 @@ export function SavChatWidget({ isAuthed }: SavChatWidgetProps) {
       <div className="glass p-6 text-center space-y-3" data-testid="sav-chat-login-cta">
         <p className="text-sm text-[var(--muted)]">
           Connecte-toi pour discuter en direct avec le support, ou écris à{" "}
-          <a href="mailto:contact@arogya.purama.dev" className="text-[var(--primary)] hover:underline">
+          <a href="mailto:contact@arogya.purama.dev" className="text-[var(--primary)] underline">
             contact@arogya.purama.dev
           </a>
           .
@@ -76,7 +76,7 @@ export function SavChatWidget({ isAuthed }: SavChatWidgetProps) {
             data-testid={m.role === "user" ? "sav-message-user" : "sav-message-assistant"}
             className={`text-sm p-3 rounded-[var(--radius-md)] max-w-[85%] ${
               m.role === "user"
-                ? "bg-[var(--primary)] text-white ml-auto"
+                ? "bg-[var(--primary)] text-[#0A0A0F] ml-auto"
                 : "bg-[var(--surface)] text-[var(--foreground)]"
             }`}
           >

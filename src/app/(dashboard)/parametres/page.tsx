@@ -85,7 +85,7 @@ function RgpdActions() {
       <form action="/api/rgpd/export" method="post">
         <button
           type="submit"
-          className="text-sm font-medium text-[var(--primary)] hover:underline"
+          className="text-sm font-medium text-[var(--primary)] underline"
           data-testid="rgpd-export"
         >
           Demander l'export complet de mes données (ZIP)
@@ -93,7 +93,7 @@ function RgpdActions() {
       </form>
       <Link
         href="/parametres/supprimer"
-        className="text-sm text-red-600 dark:text-red-400 hover:underline"
+        className="text-sm text-red-600 dark:text-red-400 underline"
         data-testid="rgpd-delete-link"
       >
         Supprimer mon compte et toutes mes données
