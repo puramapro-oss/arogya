@@ -177,10 +177,8 @@ test.describe("CLIENT-SIM: 21 Personas", () => {
   });
 
   // P5: Referral capture + ledger (paiement Stripe réel exclu, non automatisable en sécurité)
-  // CRITICAL trouvé en écrivant ce test : handle_new_user() ne copiait jamais referred_by_code
-  // vers profiles — migration 009 écrite (supabase/migrations/009_fix_referral_capture.sql) mais
-  // PAS DÉPLOYÉE (VPS SSH down au moment du fix, cf ERRORS.md). Retirer ce .fixme dès déploiement confirmé.
-  test.fixme("P5: Referral code capture + commission ledger (pre-payment)", async ({ page }) => {
+  // Migration 009 (supabase/migrations/009_fix_referral_capture.sql) déployée et vérifiée le 2026-07-17.
+  test("P5: Referral code capture + commission ledger (pre-payment)", async ({ page }) => {
     const email = `p5-ref-${Date.now()}@purama.dev`;
     const password = "TestP5Pass";
     let userId: string | null = null;
@@ -202,7 +200,7 @@ test.describe("CLIENT-SIM: 21 Personas", () => {
 
       // referred_by_code est posé sur profiles (user_metadata → trigger), pas une table "referrals" séparée.
       const profileRes = await supabaseAdminFetch(`/rest/v1/profiles?id=eq.${userId}&select=referred_by_code`, {
-        headers: { "Content-Profile": SCHEMA },
+        headers: { "Accept-Profile": SCHEMA },
       });
       const profiles = await profileRes.json();
       expect(Array.isArray(profiles)).toBeTruthy();

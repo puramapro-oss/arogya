@@ -247,6 +247,14 @@ Après rebuild+restart serveur (piège : les fixes ne sont pas pris en compte ta
 
 Re-vérifié après Lighthouse+wording+21 personas : `tsc --noEmit` 0 err, `npm run build` exit 0.
 
+## 📅 Session 2026-07-17 — Migration 009 déployée, régression auto-introduite détectée+corrigée (010)
+
+SSH VPS de nouveau up. Migration 009 (capture parrainage) déployée et vérifiée avec un user jetable — `referred_by_code` bien capturé. **Réflexe systématique de relancer toute la régression après un déploiement DB** (pas juste vérifier le point corrigé) a immédiatement révélé une régression que j'avais moi-même introduite : `P4` et le test boutique de `wallet-referral.spec.ts`, qui passaient avant 009, échouaient maintenant.
+
+Cause : `CREATE OR REPLACE FUNCTION handle_new_user()` de 009 avait été écrit à partir de la version `001` de la fonction (jamais vérifié que `002_p2a.sql` l'avait redéfinie entre-temps pour y ajouter `trial_ends_at`) — 009 a donc silencieusement supprimé la pose de l'essai 14 jours à l'inscription. Tout nouveau compte se serait retrouvé bloqué en mode promenade dès la 1ère connexion, sans jamais avoir eu d'essai.
+
+**Corrigé dans la foulée** : migration `010_fix_handle_new_user_trial_regression.sql` (fonction combinée `trial_ends_at`+`referred_by_code`, `UPDATE` correctif pour la fenêtre de régression — 0 lignes affectées, seuls mes users jetables de vérification étaient concernés). Vérifié avec un nouveau user jetable : les deux champs corrects simultanément. Régression complète re-passée : **42 passed, 3 skipped, 0 failed**. Nouvelle leçon dans `PATTERNS.md` : `CREATE OR REPLACE FUNCTION` doit toujours partir de la dernière version déployée (grep TOUTES les migrations qui la redéfinissent), jamais de la première.
+
 ## Scripts créés
 
 - `scripts/run-migration.mjs` : exécute SQL sur PG via le module `pg` (sans psql) — ne marche pas via Supavisor pooler exposé sur 5432, mais utile en interne
