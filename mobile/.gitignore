@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# playwright artifacts (mobile web-preview verification runs)
+test-results/
+playwright-report/
