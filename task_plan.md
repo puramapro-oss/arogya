@@ -288,10 +288,51 @@ Migration `010_fix_handle_new_user_trial_regression.sql` écrite et déployée d
 Tous les CRITICAL/HIGH/MEDIUM trouvés par qa-agent + security-agent sont corrigés ET vérifiés (migration 008 déployée, exploit réel testé et bloqué). Lighthouse >90, audit wording, et 21 personas faits et vérifiés. Les 2 CRITICAL trouvées par les 21 personas (détection de détresse, capture parrainage) sont corrigées, déployées et vérifiées en conditions réelles — **y compris une régression que j'ai moi-même introduite en déployant le premier fix (migration 009 → 010), détectée immédiatement grâce à la ré-exécution systématique de la régression complète après déploiement.** P6 est maintenant intégralement clos.
 
 ## P7 — Mobile Expo
-- [x] `mkdir mobile && npx create-expo-app@latest .`
-- [x] Adapter Supabase auth (`react-native-url-polyfill/auto` + SecureStore)
-- [x] Maestro 10 flows — **fait 2026-07-17**, détails ci-dessous
-- [ ] EAS build + submit iOS + Android (bundle `dev.purama.arogya`)
+**Scope retenu** (approuvé avant exécution) : les fonctionnalités RÉELLEMENT construites côté web (Auth,
+Dashboard, Cercles, Oracle du sommeil, Wallet, Boutique, Parrainage, Paramètres, Aide) — pas le brainstorm
+complet du BRIEF (AR "Energy Mirror", lives LiveKit, AURORA temps réel, SURAKSHA app séparée), rien de
+tout ça n'existe côté web donc rien à porter mobile. AROGYA n'est PAS dans la liste "Watch OUI" de
+CLAUDE.md §12 (VIDA/KAÏA/EXODUS/PRANA/AETHER) → **P8 non applicable pour cette app**, pas de
+HealthKit/Health Connect/screen-time/Watch à construire.
+
+- [x] `mkdir mobile && npx create-expo-app@latest .` — Expo ~57, expo-router, NativeWind (tokens
+      identiques au web, emerald `#10B981`), Zustand, bundle `dev.purama.arogya`.
+- [x] Adapter Supabase auth (`react-native-url-polyfill/auto` + SecureStore, fallback `localStorage` sur
+      target web puisque `expo-secure-store` n'a pas d'implémentation web).
+- [x] 5 tabs (Accueil/Wallet/Cercles/Oracle/Paramètres) + sous-écrans nested (Wallet→Boutique,
+      Paramètres→Aide) — chaque écran testé via Playwright réel contre l'aperçu web Expo (utilisateurs
+      jetables créés/supprimés via l'API admin Supabase à chaque fois, jamais de simple lecture de code).
+- [x] Pont Bearer-token : `getSupabaseServer(req?)` accepte `Authorization: Bearer <jwt>` en plus des
+      cookies SSR (rétrocompatible) — 19 routes API migrées pour que le mobile authentifie contre les
+      mêmes endpoints Next.js que le web (lectures RLS directes en Supabase, écritures avec logique
+      métier via l'API).
+- [x] Flux subscribe iOS-safe (guideline 3.1.1) — bouton neutre → Universal Link vers `/pricing` en
+      Safari → retour `arogya://activate` → refresh session/essai. Câblé sur les 2 points de blocage
+      "promenade" (création cercle, envoi Oracle).
+- [x] Maestro 10 flows — **fait 2026-07-17**, détails ci-dessous.
+- [x] `eas.json` (dev/preview/prod) + projet EAS enregistré (`purama/arogya`,
+      projectId `5b75ae83-49ab-4e2b-a217-1667dbd26e22`) — **build réel non déclenché** (coûte des
+      crédits du compte partagé Purama, go/no-go explicite requis avant de lancer).
+- [ ] **BLOQUANT submit production** : `APPLE_TEAM_ID` vide + `google-service-account.json` absent
+      (`.env.local` §14bis, `mobile/google-service-account.json` inexistant). Build dev/preview
+      (simulateur iOS + APK Android interne) fonctionnels dès que lancés ; TestFlight/Play Store
+      impossibles tant que ces credentials n'arrivent pas. Rien côté code ne bloque — uniquement des
+      identifiants Apple Developer / Google Play Console à fournir.
+
+### 🐛 3 bugs réels trouvés + fixés en vérifiant le mobile (pas dans le plan initial)
+1. **CRITICAL — `POST /circles/[id]/join`** : le comptage pré-insert lisait toujours 0 (RLS bloque la
+   visibilité avant que le joiner soit lui-même participant) → `turn_order` dupliqué + capacité jamais
+   respectée. Puis l'auto-launch échouait silencieusement (policy `circles_update_creator`, le joiner
+   n'est presque jamais le créateur). Migrations `011`+`012` (fonctions `SECURITY DEFINER`, la seconde
+   avec `FOR UPDATE`), déployées VPS, revérifiées avec 2 users jetables réels.
+2. **Bouton mort** : Wallet liait vers `/boutique`, écran inexistant. Boutique + Aide construits (étaient
+   dans le scope approuvé mais jamais faits).
+3. **Environnement de test cassé** : `mobile/.env.local` pointait l'API sur `arogya.purama.dev` (pas
+   déployé) + aucun CORS sur l'API Next.js → tout `apiFetch` mobile échouait silencieusement en aperçu
+   web, ce qui avait fait dire à tort à un rapport d'agent que les mutations Cercles/Oracle étaient
+   vérifiées alors qu'aucune n'avait réellement abouti. CORS scopé **dev only** ajouté (zéro impact prod).
+
+Détails complets : `ERRORS.md` (entrées 2026-07-17).
 
 ### ✅ Maestro 10 flows créés (2026-07-17)
 **Convention écosystème suivie** : structure flows, naming, `appId: dev.purama.arogya`, `.env.maestro` (gitignored), scripts `maestro-mint-token.mjs` + `lint-maestro.mjs` adaptés depuis prana/yana/shanti.
@@ -319,7 +360,9 @@ Tous les CRITICAL/HIGH/MEDIUM trouvés par qa-agent + security-agent sont corrig
 **CI wiring** : AROGYA n'a pas encore de `.github/workflows/` (grep confirmé). CI pattern documenté MAESTRO.md §"CI Integration (future)" pour référence, mais pas implémenté (hors scope task #15 "flows" — CI serait tâche distincte EAS build). Priorité flows eux-mêmes (livrables P7).
 
 ## P8 — Watch (app santé OUI)
-- [ ] watchOS WatchKit + HealthKit (cardiaque, pas, sommeil, respiration)
-- [ ] Wear OS Compose + Health Services API
-- [ ] Complications cadran AURORA respiration
-- [ ] Sync bidirectionnelle montre↔mobile↔cloud
+**N/A pour AROGYA** — n'est pas dans la liste "Watch OUI" de CLAUDE.md §12 (VIDA/KAÏA/EXODUS/PRANA/AETHER).
+Section conservée du template pour cohérence multi-apps, rien à construire ici.
+- [ ] ~~watchOS WatchKit + HealthKit (cardiaque, pas, sommeil, respiration)~~
+- [ ] ~~Wear OS Compose + Health Services API~~
+- [ ] ~~Complications cadran AURORA respiration~~
+- [ ] ~~Sync bidirectionnelle montre↔mobile↔cloud~~
