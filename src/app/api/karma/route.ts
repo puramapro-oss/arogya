@@ -13,7 +13,7 @@ export async function GET(_req: NextRequest) {
   const service = getSupabaseServiceClient();
   const pools = await getPoolBalances(service);
 
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(_req);
   const {
     data: { user },
   } = await supabase.auth.getUser();

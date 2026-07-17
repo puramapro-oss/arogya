@@ -9,7 +9,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(_req);
   const {
     data: { user },
   } = await supabase.auth.getUser();

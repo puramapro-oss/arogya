@@ -8,7 +8,7 @@ import { reactivateSubscription, isStripeMocked } from "@/lib/stripe";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(_req: NextRequest) {
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(_req);
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -25,7 +25,7 @@ const REWARD_IDS = Object.keys(REWARDS) as [RewardId, ...RewardId[]];
 const schema = z.object({ rewardId: z.enum(REWARD_IDS) });
 
 export async function POST(req: NextRequest) {
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(req);
   const {
     data: { user },
   } = await supabase.auth.getUser();

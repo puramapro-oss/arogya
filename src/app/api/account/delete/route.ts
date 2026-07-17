@@ -19,7 +19,7 @@ const requestSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(req);
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -67,8 +67,8 @@ export async function POST(req: NextRequest) {
   });
 }
 
-export async function DELETE() {
-  const supabase = await getSupabaseServer();
+export async function DELETE(req: NextRequest) {
+  const supabase = await getSupabaseServer(req);
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -13,6 +13,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createPgClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import type { NextRequest } from "next/server";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -30,9 +31,25 @@ function assertEnv() {
 /**
  * Client SSR avec session utilisateur (cookies). Respecte RLS.
  * Next 15+ : `cookies()` retourne une Promise — on doit l'awaiter.
+ *
+ * `req` optionnel : si fourni ET qu'un header `Authorization: Bearer <jwt>` est
+ * présent, ce JWT prend le pas sur les cookies (app mobile Expo — pas de
+ * cookies HttpOnly côté natif, cf ~/purama/SKILLS/NATIVE.md). Signature
+ * rétrocompatible : tous les appels existants `getSupabaseServer()` sans
+ * argument continuent de fonctionner à l'identique (cookies uniquement).
  */
-export async function getSupabaseServer() {
+export async function getSupabaseServer(req?: NextRequest) {
   assertEnv();
+
+  const bearer = req?.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
+  if (bearer) {
+    return createServerClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      db: { schema: SUPABASE_SCHEMA },
+      cookies: { getAll: () => [], setAll: () => {} },
+      global: { headers: { Authorization: `Bearer ${bearer}` } },
+    });
+  }
+
   const cookieStore = await cookies();
 
   return createServerClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {

@@ -9,7 +9,7 @@ import { createPortalSession, isStripeMocked } from "@/lib/stripe";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(req);
   const {
     data: { user },
   } = await supabase.auth.getUser();

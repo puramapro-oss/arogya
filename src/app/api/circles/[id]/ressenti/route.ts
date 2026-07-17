@@ -11,7 +11,7 @@ const schema = z.object({ ressenti: z.string().trim().max(1000).optional() });
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(req);
   const {
     data: { user },
   } = await supabase.auth.getUser();

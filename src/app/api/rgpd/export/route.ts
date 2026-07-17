@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
 }
 
 async function handle(_request: NextRequest) {
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(_request);
   const {
     data: { user },
   } = await supabase.auth.getUser();

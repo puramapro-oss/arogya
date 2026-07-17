@@ -20,7 +20,7 @@ interface CircleRow {
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(req);
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -66,13 +66,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ ok: true, alreadyJoined: true });
   }
 
-  const { count } = await supabase
-    .from("circle_participants")
-    .select("id", { count: "exact", head: true })
-    .eq("circle_id", id)
-    .is("left_at", null);
-
-  const currentCount = count ?? 0;
+  // RPC SECURITY DEFINER (migration 011) : le client RLS-scopé de l'appelant
+  // ne voit pas encore les participants du cercle avant d'en être un lui-même
+  // (policy `circle_participants_select_member`), donc un COUNT direct sous-
+  // compte systématiquement à 0 pour un nouveau joiner. Le compte doit être
+  // autoritatif côté serveur pour la capacité/l'ordre de tour/l'auto-launch.
+  const { data: countData, error: countErr } = await supabase.rpc(
+    "count_active_circle_participants",
+    { p_circle_id: id }
+  );
+  if (countErr) {
+    return NextResponse.json({ error: "Impossible de rejoindre le cercle." }, { status: 500 });
+  }
+  const currentCount = countData ?? 0;
   if (circleRow.capacity !== 0 && currentCount >= circleRow.capacity) {
     return NextResponse.json({ error: "Ce cercle est complet." }, { status: 409 });
   }
@@ -87,21 +93,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Impossible de rejoindre le cercle." }, { status: 500 });
   }
 
-  const newCount = currentCount + 1;
-  const shouldAutoLaunch =
-    circleRow.auto_launch && circleRow.capacity !== 0 && newCount >= circleRow.capacity;
+  // RPC SECURITY DEFINER (migration 012) : la policy `circles_update_creator`
+  // n'autorise que le créateur à modifier sa ligne circles. Un joiner qui
+  // déclenche l'auto-launch en atteignant la capacité n'est presque jamais
+  // le créateur — un UPDATE via le client RLS-scopé de l'appelant affecterait
+  // silencieusement 0 ligne. La fonction revérifie la capacité et lance de
+  // façon atomique côté serveur (verrou FOR UPDATE, évite aussi une race
+  // condition entre deux joins concurrents).
+  const { data: launched } = await supabase.rpc("try_auto_launch_circle", {
+    p_circle_id: id,
+  });
 
-  if (shouldAutoLaunch) {
-    await supabase
-      .from("circles")
-      .update({
-        status: "live",
-        started_at: new Date().toISOString(),
-        current_turn_index: 0,
-        current_turn_started_at: new Date().toISOString(),
-      })
-      .eq("id", id);
-  }
-
-  return NextResponse.json({ ok: true, launched: shouldAutoLaunch });
+  return NextResponse.json({ ok: true, launched: launched ?? false });
 }

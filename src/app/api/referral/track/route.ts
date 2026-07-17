@@ -42,7 +42,7 @@ const trackSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const supabase = await getSupabaseServer();
+  const supabase = await getSupabaseServer(req);
   const {
     data: { user },
   } = await supabase.auth.getUser();
