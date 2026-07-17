@@ -11,7 +11,9 @@
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "dev.purama.arogya",
       "supportsTablet": false,
-      "associatedDomains": ["applinks:arogya.purama.dev"]
+      "associatedDomains": [
+        "applinks:arogya.purama.dev"
+      ]
     },
     "android": {
       "package": "dev.purama.arogya",
@@ -26,8 +28,17 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "arogya.purama.dev", "pathPrefix": "/subscribe/return" }],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "data": [
+            {
+              "scheme": "https",
+              "host": "arogya.purama.dev",
+              "pathPrefix": "/subscribe/return"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
@@ -50,6 +61,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5b75ae83-49ab-4e2b-a217-1667dbd26e22"
+      }
+    },
+    "owner": "purama"
   }
 }
