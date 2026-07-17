@@ -1,0 +1,46 @@
+appId: dev.purama.arogya
+name: 01-auth-signup
+tags:
+  - smoke
+  - critical
+env:
+  SIGNUP_EMAIL: maestro+${MAESTRO_TIMESTAMP}@arogya-test.purama.dev
+  SIGNUP_PASSWORD: MaestroTest2026!
+  SIGNUP_NAME: Maestro Test
+---
+# Création compte email → confirmation visible, redirect /dashboard.
+# Utilise @arogya-test.purama.dev wildcard catch-all (VPS Caddy).
+
+- launchApp:
+    clearState: true
+    stopApp: true
+
+- waitForAnimationToEnd
+
+# Naviguer vers signup (depuis page initiale qui montre "Se connecter")
+- tapOn:
+    text: ".*[Cc]réer un compte.*|.*[Ii]nscription.*"
+    timeout: 10000
+
+# Remplir formulaire inscription
+- tapOn:
+    id: "signup-name"
+- inputText: ${SIGNUP_NAME}
+
+- tapOn:
+    id: "signup-email"
+- inputText: ${SIGNUP_EMAIL}
+
+- tapOn:
+    id: "signup-password"
+- inputText: ${SIGNUP_PASSWORD}
+
+- tapOn:
+    id: "signup-submit"
+
+# Confirmation visible (email envoyé ou auto-confirm en stage)
+- assertVisible:
+    id: "signup-confirmation"
+    timeout: 15000
+
+- takeScreenshot: signup-success

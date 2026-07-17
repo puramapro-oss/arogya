@@ -288,10 +288,35 @@ Migration `010_fix_handle_new_user_trial_regression.sql` écrite et déployée d
 Tous les CRITICAL/HIGH/MEDIUM trouvés par qa-agent + security-agent sont corrigés ET vérifiés (migration 008 déployée, exploit réel testé et bloqué). Lighthouse >90, audit wording, et 21 personas faits et vérifiés. Les 2 CRITICAL trouvées par les 21 personas (détection de détresse, capture parrainage) sont corrigées, déployées et vérifiées en conditions réelles — **y compris une régression que j'ai moi-même introduite en déployant le premier fix (migration 009 → 010), détectée immédiatement grâce à la ré-exécution systématique de la régression complète après déploiement.** P6 est maintenant intégralement clos.
 
 ## P7 — Mobile Expo
-- [ ] `mkdir mobile && npx create-expo-app@latest .`
-- [ ] Adapter Supabase auth (`react-native-url-polyfill/auto` + SecureStore)
-- [ ] Maestro 10 flows
+- [x] `mkdir mobile && npx create-expo-app@latest .`
+- [x] Adapter Supabase auth (`react-native-url-polyfill/auto` + SecureStore)
+- [x] Maestro 10 flows — **fait 2026-07-17**, détails ci-dessous
 - [ ] EAS build + submit iOS + Android (bundle `dev.purama.arogya`)
+
+### ✅ Maestro 10 flows créés (2026-07-17)
+**Convention écosystème suivie** : structure flows, naming, `appId: dev.purama.arogya`, `.env.maestro` (gitignored), scripts `maestro-mint-token.mjs` + `lint-maestro.mjs` adaptés depuis prana/yana/shanti.
+
+**10 flows YAML** dans `mobile/.maestro/` (01-auth-signup → 10-trial-promenade-state) couvrent :
+1. Signup (email wildcard @arogya-test.purama.dev, confirmation visible)
+2. Login (compte démo pré-créé, session persiste après kill app)
+3. Logout (redirect login)
+4. Dashboard core cards (plan/wallet/referral)
+5. Circle create (catégorie/durée/capacité — join nécessite multi-session, hors périmètre)
+6. Oracle chat send (input/send UI uniquement — known billing issue ERRORS.md L150-161, réponse IA non assertée)
+7. Wallet → Boutique → redeem attempt
+8. Wallet withdraw validation (IBAN invalide rejeté)
+9. Paramètres → Aide → expand FAQ
+10. Trial-expired promenade state (assume user pre-seeded `plan=free` + `trial_ends_at < now`)
+
+**Lint validé** : `npm run lint:maestro` exit 0, 10/10 flows OK. 9 testIDs "manquants" rapportés sont tous dynamiques (templates `${entry.id}`, `${reward.id}`, `${c}`, conditionnels `isUser ? "oracle-message-user" : "oracle-message-assistant"`) — grep-vérifié présents dans src/.
+
+**TestID coverage** : TOUS les testIDs référencés (70 extraits du code, dont 9 dynamiques) existent dans `mobile/src/` — 0 inventé. Flows utilisent uniquement `id:` (stable) + `text:` (fallback regex pour labels FR). Aucun `accessibilityText` (pas implémenté dans code).
+
+**Doc** : `mobile/MAESTRO.md` (installation, build, env vars, lint, CI future, known limitations). `.env.maestro.example` committable (template), `.env.maestro` gitignored. `package.json` : `js-yaml` devDep + script `lint:maestro`.
+
+**UNEXECUTED** (explicite) : aucun simulateur iOS/Android disponible dans cet env sandbox (confirmé via tentative `maestro --version` — binaire absent). Flows sont authored-but-unexecuted, syntaxe YAML + testID cross-check validés statiquement. Exécution réelle requiert setup local/CI (MAESTRO.md §2-5). Cohérent avec discipline "trust but verify" — pas d'overclaim.
+
+**CI wiring** : AROGYA n'a pas encore de `.github/workflows/` (grep confirmé). CI pattern documenté MAESTRO.md §"CI Integration (future)" pour référence, mais pas implémenté (hors scope task #15 "flows" — CI serait tâche distincte EAS build). Priorité flows eux-mêmes (livrables P7).
 
 ## P8 — Watch (app santé OUI)
 - [ ] watchOS WatchKit + HealthKit (cardiaque, pas, sommeil, respiration)

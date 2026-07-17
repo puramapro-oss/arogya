@@ -1,0 +1,36 @@
+appId: dev.purama.arogya
+name: 03-auth-logout
+tags:
+  - smoke
+  - critical
+---
+# Logout complet → redirige vers login.
+
+- runFlow: 02-auth-login.yaml
+
+# Naviguer vers Paramètres (tab bar bottom)
+- tapOn:
+    text: ".*[Pp]aramètres.*|.*[Ss]ettings.*"
+    timeout: 5000
+
+- assertVisible:
+    id: "parametres-scroll"
+
+# Scroll vers bouton déconnexion en bas
+- scrollUntilVisible:
+    element:
+      id: "signout-button"
+    direction: DOWN
+
+- tapOn:
+    id: "signout-button"
+
+# Retour au login
+- assertVisible:
+    text: ".*[Cc]onnexion.*|.*[Ll]ogin.*"
+    timeout: 5000
+
+- assertVisible:
+    id: "login-email"
+
+- takeScreenshot: logout-success

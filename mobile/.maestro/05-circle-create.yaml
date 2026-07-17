@@ -1,0 +1,46 @@
+appId: dev.purama.arogya
+name: 05-circle-create
+tags:
+  - smoke
+  - cercles
+---
+# Créer un cercle (nom, catégorie, durée, capacité).
+# Note : join nécessite 2 devices/sessions (multi-user flow — hors périmètre ce flow).
+
+- runFlow: 02-auth-login.yaml
+
+# Naviguer vers Cercles (tab bar)
+- tapOn:
+    text: ".*[Cc]ercles.*"
+    timeout: 5000
+
+- assertVisible:
+    id: "cercles-list"
+
+# Ouvrir modal création
+- tapOn:
+    id: "create-circle-open"
+
+# Sélectionner catégorie (valeurs réelles CIRCLE_CATEGORIES, cf src/lib/circles.ts)
+- tapOn:
+    id: "circle-category-apaisement"
+    timeout: 5000
+
+# Sélectionner durée (valeurs réelles CIRCLE_DURATIONS_MIN : 3/5/10/15)
+- tapOn:
+    id: "circle-duration-5"
+
+# Sélectionner capacité (valeurs réelles CIRCLE_CAPACITIES : 2/5/10/50/100/0)
+- tapOn:
+    id: "circle-capacity-5"
+
+# Soumettre
+- tapOn:
+    id: "create-circle-submit"
+
+# Vérifier retour liste (ou ouverture room — dépend implémentation)
+- assertVisible:
+    text: ".*[Cc]ercle créé.*|.*[Rr]espiration.*"
+    timeout: 10000
+
+- takeScreenshot: circle-created

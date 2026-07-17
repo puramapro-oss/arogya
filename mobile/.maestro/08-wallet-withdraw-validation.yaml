@@ -1,0 +1,51 @@
+appId: dev.purama.arogya
+name: 08-wallet-withdraw-validation
+tags:
+  - wallet
+  - validation
+---
+# Wallet withdraw form validation (IBAN invalide rejeté).
+
+- runFlow: 02-auth-login.yaml
+
+# Naviguer vers Wallet
+- tapOn:
+    text: ".*[Ww]allet.*"
+    timeout: 5000
+
+- assertVisible:
+    id: "wallet-scroll"
+
+# Ouvrir form retrait
+- scrollUntilVisible:
+    element:
+      id: "wallet-withdraw-open"
+    direction: DOWN
+
+- tapOn:
+    id: "wallet-withdraw-open"
+
+- assertVisible:
+    id: "wallet-withdraw-form"
+    timeout: 5000
+
+# Remplir montant valide
+- tapOn:
+    id: "wallet-withdraw-amount"
+- inputText: "10"
+
+# Remplir IBAN invalide (trop court)
+- tapOn:
+    id: "wallet-withdraw-iban"
+- inputText: "FR7612345"
+
+# Soumettre
+- tapOn:
+    id: "wallet-withdraw-submit"
+
+# Vérifier erreur validation apparaît
+- assertVisible:
+    id: "wallet-withdraw-error"
+    timeout: 5000
+
+- takeScreenshot: withdraw-validation-error

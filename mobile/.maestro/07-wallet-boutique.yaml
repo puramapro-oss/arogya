@@ -1,0 +1,51 @@
+appId: dev.purama.arogya
+name: 07-wallet-boutique
+tags:
+  - smoke
+  - wallet
+---
+# Wallet — view balance, navigate to Boutique, attempt redeem.
+
+- runFlow: 02-auth-login.yaml
+
+# Naviguer vers Wallet (tab bar)
+- tapOn:
+    text: ".*[Ww]allet.*"
+    timeout: 5000
+
+- assertVisible:
+    id: "wallet-scroll"
+
+# Vérifier cartes wallet présentes
+- assertVisible:
+    id: "wallet-points-card"
+
+- assertVisible:
+    id: "wallet-cash-card"
+
+# Naviguer vers Boutique
+- scrollUntilVisible:
+    element:
+      id: "wallet-boutique-link"
+    direction: DOWN
+
+- tapOn:
+    id: "wallet-boutique-link"
+
+- assertVisible:
+    id: "boutique-scroll"
+    timeout: 5000
+
+# Tenter de redeem trial (testID dynamique — exemple trial_3d)
+- scrollUntilVisible:
+    element:
+      id: "boutique-reward-trial_3d"
+    direction: DOWN
+    optional: true
+
+- tapOn:
+    id: "boutique-redeem-trial_3d"
+    optional: true
+
+# Si ça échoue (pas assez points), OK — le flow a testé l'UI
+- takeScreenshot: boutique-redeem-attempt

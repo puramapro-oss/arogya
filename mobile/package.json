@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.2.2",
+    "js-yaml": "^4.1.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -46,7 +47,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "lint:maestro": "node scripts/lint-maestro.mjs"
   },
   "private": true
 }

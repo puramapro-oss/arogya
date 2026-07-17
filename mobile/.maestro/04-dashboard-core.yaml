@@ -1,0 +1,40 @@
+appId: dev.purama.arogya
+name: 04-dashboard-core
+tags:
+  - smoke
+---
+# Dashboard rend les cartes principales (plan, wallet, referral).
+
+- runFlow: 02-auth-login.yaml
+
+- assertVisible:
+    id: "dashboard-scroll"
+
+# Vérifier présence des cartes core
+- scrollUntilVisible:
+    element:
+      id: "dashboard-plan-card"
+    direction: DOWN
+
+- scrollUntilVisible:
+    element:
+      id: "dashboard-wallet-card"
+    direction: DOWN
+
+- scrollUntilVisible:
+    element:
+      id: "dashboard-referral-card"
+    direction: DOWN
+
+# Naviguer vers Oracle (lien ou tab)
+- tapOn:
+    id: "dashboard-oracle"
+    optional: true
+
+# Si ça ouvre Oracle, vérifier présence input
+- assertVisible:
+    id: "oracle-input"
+    timeout: 5000
+    optional: true
+
+- takeScreenshot: dashboard-core-cards

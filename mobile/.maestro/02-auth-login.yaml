@@ -1,0 +1,49 @@
+appId: dev.purama.arogya
+name: 02-auth-login
+tags:
+  - smoke
+  - critical
+env:
+  EMAIL: ${AROGYA_TEST_EMAIL:-e2e+maestro@purama.dev}
+  PASSWORD: ${AROGYA_TEST_PASSWORD}
+---
+# Login compte démo (pré-créé pour Apple/Google review).
+# Vérifie : login OK → redirect /dashboard → session persiste après kill.
+
+- launchApp:
+    clearState: true
+    stopApp: true
+
+- waitForAnimationToEnd
+
+# Remplir login
+- tapOn:
+    id: "login-email"
+    timeout: 10000
+- inputText: ${EMAIL}
+
+- tapOn:
+    id: "login-password"
+- inputText: ${PASSWORD}
+
+- tapOn:
+    id: "login-submit"
+
+# Redirect vers dashboard — warning trial OU plan card visible
+- assertVisible:
+    text: ".*[Dd]ashboard.*|.*[Aa]ccueil.*|.*[Bb]ienvenue.*|.*[Gg]ratuit.*"
+    timeout: 15000
+
+# Vérifier scroll dashboard fonctionne
+- assertVisible:
+    id: "dashboard-scroll"
+
+# Kill et relance — session persiste
+- stopApp
+- launchApp:
+    clearState: false
+- assertVisible:
+    id: "dashboard-scroll"
+    timeout: 10000
+
+- takeScreenshot: login-session-persists

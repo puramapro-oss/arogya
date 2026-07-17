@@ -1,0 +1,36 @@
+appId: dev.purama.arogya
+name: 06-oracle-chat
+tags:
+  - smoke
+  - ai
+---
+# Oracle chat — send message, vérifie input/UI fonctionne.
+# Note : réponse IA non assertée (known billing issue ERRORS.md L150-161).
+
+- runFlow: 02-auth-login.yaml
+
+# Naviguer vers Oracle (tab bar)
+- tapOn:
+    text: ".*[Oo]racle.*"
+    timeout: 5000
+
+- assertVisible:
+    id: "oracle-input"
+
+# Envoyer message simple
+- tapOn:
+    id: "oracle-input"
+- inputText: "Bonjour AURORA, comment vas-tu ?"
+
+- tapOn:
+    id: "oracle-send"
+
+# Vérifier message user apparaît
+- assertVisible:
+    id: "oracle-message-user"
+    timeout: 5000
+
+# Note : si billing AI activé, oracle-message-assistant apparaîtra ici aussi
+# On n'asserte PAS la réponse IA ici (known limitation).
+
+- takeScreenshot: oracle-chat-sent
