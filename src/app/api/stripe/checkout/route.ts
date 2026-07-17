@@ -13,6 +13,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
   period: z.enum(["monthly", "annual"]),
+  returnUrl: z.string().url().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
 
   const baseUrl =
     process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin;
-  const successUrl = `${baseUrl}/parametres/abonnement?status=success`;
+  const successUrl = parsed.data.returnUrl ?? `${baseUrl}/parametres/abonnement?status=success`;
   const cancelUrl = `${baseUrl}/pricing?status=cancelled`;
 
   try {

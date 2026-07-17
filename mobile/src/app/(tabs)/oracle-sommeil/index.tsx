@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Moon, Send } from "lucide-react-native";
 import { useAuthStore } from "@/store/auth-store";
 import { supabase } from "@/lib/supabase";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, APIError } from "@/lib/api";
+import { PromenadeState } from "@/components/PromenadeState";
 import { ORACLE_SOMMEIL_CONTEXT, ORACLE_SOMMEIL_WELCOME, DISTRESS_SAFETY_MESSAGE } from "@/lib/oracle-sommeil";
 
 interface OracleMessage {
@@ -33,6 +34,7 @@ export default function OracleSommeilScreen() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [promenade, setPromenade] = useState(false);
   const flatListRef = useRef<FlatList>(null);
 
   const loadConversation = useCallback(async () => {
@@ -84,6 +86,7 @@ export default function OracleSommeilScreen() {
     if (!text || sending) return;
     setSending(true);
     setSendError(null);
+    setPromenade(false);
 
     const optimistic: OracleMessage = { id: `tmp-${Date.now()}`, role: "user", content: text };
     setState((prev) => ({ ...prev, messages: [...prev.messages, optimistic] }));
@@ -107,7 +110,11 @@ export default function OracleSommeilScreen() {
       }));
       setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
     } catch (err) {
-      setSendError((err as Error).message);
+      if (err instanceof APIError && err.code === "promenade") {
+        setPromenade(true);
+      } else {
+        setSendError((err as Error).message);
+      }
     } finally {
       setSending(false);
     }
@@ -205,31 +212,45 @@ export default function OracleSommeilScreen() {
         }
       />
 
-      {sendError && (
-        <Text testID="oracle-send-error" className="px-4 pb-2 text-xs text-red-500 text-center">
-          {sendError}
-        </Text>
-      )}
-
-      <View className="flex-row items-center gap-2 px-4 pb-4 border-t border-border bg-background">
-        <TextInput
-          value={input}
-          onChangeText={setInput}
-          placeholder="Pose ta question sur le sommeil…"
-          placeholderTextColor="rgba(245,245,250,0.4)"
-          editable={!sending}
-          testID="oracle-input"
-          className="flex-1 h-11 px-4 rounded-full bg-surface border border-border text-foreground"
-        />
-        <Pressable
-          onPress={send}
-          disabled={sending || !input.trim()}
-          testID="oracle-send"
-          className="w-11 h-11 rounded-full bg-primary items-center justify-center disabled:opacity-50"
+      {promenade ? (
+        <View
+          className="border-t border-border bg-background py-6"
+          style={{ paddingBottom: insets.bottom + 24 }}
         >
-          <Send color="#0A0A0F" size={18} strokeWidth={1.5} />
-        </Pressable>
-      </View>
+          <PromenadeState
+            testID="oracle-promenade"
+            message="Ton essai est terminé. Débloque ton accès pour continuer à échanger avec l'Oracle."
+          />
+        </View>
+      ) : (
+        <>
+          {sendError && (
+            <Text testID="oracle-send-error" className="px-4 pb-2 text-xs text-red-500 text-center">
+              {sendError}
+            </Text>
+          )}
+
+          <View className="flex-row items-center gap-2 px-4 pb-4 border-t border-border bg-background">
+            <TextInput
+              value={input}
+              onChangeText={setInput}
+              placeholder="Pose ta question sur le sommeil…"
+              placeholderTextColor="rgba(245,245,250,0.4)"
+              editable={!sending}
+              testID="oracle-input"
+              className="flex-1 h-11 px-4 rounded-full bg-surface border border-border text-foreground"
+            />
+            <Pressable
+              onPress={send}
+              disabled={sending || !input.trim()}
+              testID="oracle-send"
+              className="w-11 h-11 rounded-full bg-primary items-center justify-center disabled:opacity-50"
+            >
+              <Send color="#0A0A0F" size={18} strokeWidth={1.5} />
+            </Pressable>
+          </View>
+        </>
+      )}
     </KeyboardAvoidingView>
   );
 }

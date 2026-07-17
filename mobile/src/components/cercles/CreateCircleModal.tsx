@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, Text, Pressable, ScrollView, Modal, ActivityIndicator } from "react-native";
 import { X } from "lucide-react-native";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, APIError } from "@/lib/api";
 import {
   CIRCLE_CATEGORIES,
   CIRCLE_CATEGORY_LABELS,
@@ -10,6 +10,7 @@ import {
   capacityLabel,
   type CircleCategory,
 } from "@/lib/circles";
+import { PromenadeState } from "@/components/PromenadeState";
 
 interface CreateCircleModalProps {
   visible: boolean;
@@ -24,10 +25,12 @@ export function CreateCircleModal({ visible, onClose, onCreated }: CreateCircleM
   const [autoLaunch, setAutoLaunch] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [promenade, setPromenade] = useState(false);
 
   async function submit() {
     setBusy(true);
     setError(null);
+    setPromenade(false);
     try {
       const { id } = await apiFetch<{ id: string }>("/api/circles/create", {
         method: "POST",
@@ -42,7 +45,11 @@ export function CreateCircleModal({ visible, onClose, onCreated }: CreateCircleM
       onCreated(id);
       onClose();
     } catch (err) {
-      setError((err as Error).message);
+      if (err instanceof APIError && err.code === "promenade") {
+        setPromenade(true);
+      } else {
+        setError((err as Error).message);
+      }
     } finally {
       setBusy(false);
     }
@@ -58,6 +65,15 @@ export function CreateCircleModal({ visible, onClose, onCreated }: CreateCircleM
               <X color="rgba(245,245,250,0.6)" size={24} />
             </Pressable>
           </View>
+
+          {promenade ? (
+            <PromenadeState
+              testID="create-circle-promenade"
+              message="Ton essai gratuit est terminé. Pour créer des cercles d'intention, active ton accès complet."
+              buttonLabel="Activer mon accès"
+            />
+          ) : (
+            <>
 
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
             <View className="gap-6">
@@ -180,6 +196,8 @@ export function CreateCircleModal({ visible, onClose, onCreated }: CreateCircleM
               <Text className="text-foreground font-medium">Annuler</Text>
             </Pressable>
           </View>
+          </>
+          )}
         </View>
       </View>
     </Modal>

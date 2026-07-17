@@ -12,6 +12,10 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+interface PageProps {
+  searchParams: Promise<{ return?: string; app?: string }>;
+}
+
 const PERKS = [
   "Cercles d'intention illimités",
   "Oracle du sommeil IA",
@@ -19,12 +23,15 @@ const PERKS = [
   "Boutique de récompenses",
 ];
 
-export default async function PricingPage() {
+export default async function PricingPage({ searchParams }: PageProps) {
   const supabase = await getSupabaseServer();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   const isAuthed = Boolean(user);
+
+  const params = await searchParams;
+  const returnUrl = params.return;
 
   let activePeriod: string | null = null;
   let hasSubscription = false;
@@ -61,6 +68,7 @@ export default async function PricingPage() {
             isActive={activePeriod === "monthly"}
             hasSubscription={hasSubscription}
             highlighted={false}
+            returnUrl={returnUrl}
           />
           <PlanCard
             period="annual"
@@ -68,6 +76,7 @@ export default async function PricingPage() {
             isActive={activePeriod === "annual"}
             hasSubscription={hasSubscription}
             highlighted={true}
+            returnUrl={returnUrl}
           />
         </div>
 
@@ -119,12 +128,14 @@ function PlanCard({
   isActive,
   hasSubscription,
   highlighted,
+  returnUrl,
 }: {
   period: BillingPeriod;
   isAuthed: boolean;
   isActive: boolean;
   hasSubscription: boolean;
   highlighted: boolean;
+  returnUrl?: string;
 }) {
   const plan = PLANS[period];
   const priceEuro = (plan.priceCents / 100).toFixed(2).replace(".", ",");
@@ -188,7 +199,7 @@ function PlanCard({
           Changer depuis mon espace
         </Link>
       ) : isAuthed ? (
-        <CheckoutButton period={period} highlighted={highlighted} />
+        <CheckoutButton period={period} highlighted={highlighted} returnUrl={returnUrl} />
       ) : (
         <Link
           href={`/signup?period=${period}`}

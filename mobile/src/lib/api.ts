@@ -7,6 +7,18 @@ import { useAuthStore } from "@/store/auth-store";
 const API_BASE =
   process.env.EXPO_PUBLIC_API_BASE_URL ?? "https://arogya.purama.dev";
 
+export class APIError extends Error {
+  code?: string;
+  status: number;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.name = "APIError";
+  }
+}
+
 export async function apiFetch<T = unknown>(
   path: string,
   options?: {
@@ -30,7 +42,7 @@ export async function apiFetch<T = unknown>(
 
   const json = await res.json();
   if (!res.ok) {
-    throw new Error(json.error ?? `Erreur ${res.status}`);
+    throw new APIError(json.error ?? `Erreur ${res.status}`, res.status, json.code);
   }
   return json as T;
 }

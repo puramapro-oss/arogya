@@ -2,8 +2,11 @@ import { useState, useCallback, useEffect } from "react";
 import { View, Text, Pressable, ScrollView, RefreshControl, ActivityIndicator } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AlertCircle } from "lucide-react-native";
 import { useAuthStore } from "@/store/auth-store";
 import { supabase } from "@/lib/supabase";
+import { SubscribeButton } from "@/components/SubscribeButton";
+import { useTrialStatus } from "@/hooks/useTrialStatus";
 
 interface Profile {
   full_name: string | null;
@@ -22,6 +25,7 @@ export default function DashboardScreen() {
   const user = useAuthStore((s) => s.user);
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const trial = useTrialStatus();
 
   const [data, setData] = useState<DashData>({
     profile: null,
@@ -33,13 +37,13 @@ export default function DashboardScreen() {
   const loadDashboard = useCallback(async () => {
     if (!user) return;
     try {
-      const { data: profile, error } = await supabase
+      const { data: profile, error: profErr } = await supabase
         .from("profiles")
         .select("full_name, plan, referral_code, wallet_balance")
         .eq("id", user.id)
         .maybeSingle();
 
-      if (error) throw error;
+      if (profErr) throw profErr;
       setData({ profile, loading: false, error: null });
     } catch (err) {
       setData({ profile: null, loading: false, error: "Impossible de charger le tableau de bord." });
@@ -101,6 +105,19 @@ export default function DashboardScreen() {
         <Text className="text-3xl font-semibold text-foreground mb-2">Bonjour {displayName} 👋</Text>
         <Text className="text-muted">Voici ton tableau de bord AROGYA.</Text>
       </View>
+
+      {trial.showWarning && (
+        <View testID="trial-warning" className="rounded-2xl bg-surface border border-[#f59e0b] p-4 mb-6 gap-3">
+          <View className="flex-row items-center gap-2">
+            <AlertCircle color="#f59e0b" size={20} strokeWidth={1.5} />
+            <Text className="text-foreground font-semibold">Ton essai se termine dans {trial.daysLeft} jour{trial.daysLeft! > 1 ? "s" : ""}</Text>
+          </View>
+          <Text className="text-muted text-sm">
+            Après l'essai, tu garderas l'accès en lecture mais ne pourras plus créer ni rejoindre de cercles ou discuter avec l'Oracle.
+          </Text>
+          <SubscribeButton label="Activer mon accès complet" variant="primary" testID="trial-warning-cta" />
+        </View>
+      )}
 
       <View className="gap-4 mb-8">
         <DashCard

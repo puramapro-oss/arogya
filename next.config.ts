@@ -36,7 +36,23 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react", "framer-motion", "recharts"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    const headers = [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    // Dev only : l'app mobile Expo tourne en aperçu web sur un port distinct
+    // (localhost:8081) pendant le dev local — le navigateur bloque le fetch
+    // cross-origin vers l'API sans CORS. Auth mobile = Bearer (pas de cookie),
+    // donc pas de credentials à protéger ici ; en prod, la vraie app native
+    // n'a pas cette contrainte (fetch natif, pas de CORS) donc rien à ouvrir.
+    if (process.env.NODE_ENV !== "production") {
+      headers.push({
+        source: "/api/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "http://localhost:8081" },
+          { key: "Access-Control-Allow-Methods", value: "GET, POST, PATCH, DELETE, OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
+        ],
+      });
+    }
+    return headers;
   },
 };
 

@@ -6,9 +6,11 @@ import type { BillingPeriod } from "@/lib/stripe";
 export function CheckoutButton({
   period,
   highlighted,
+  returnUrl,
 }: {
   period: BillingPeriod;
   highlighted: boolean;
+  returnUrl?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +22,7 @@ export function CheckoutButton({
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ period }),
+        body: JSON.stringify({ period, returnUrl }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) {
