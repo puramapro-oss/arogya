@@ -284,7 +284,7 @@ export default function WalletScreen() {
             <Text className="text-3xl font-semibold text-primary">{points.toLocaleString("fr-FR")}</Text>
             <Text className="text-xs text-muted mt-2">Échange tes points contre des récompenses.</Text>
             <Pressable
-              onPress={() => router.push("/boutique" as any)}
+              onPress={() => router.push("/(tabs)/wallet/boutique")}
               className="mt-3"
               testID="wallet-boutique-link"
             >

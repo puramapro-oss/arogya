@@ -464,6 +464,17 @@ export default function ParametresScreen() {
           </View>
         )}
 
+        {/* Aide link */}
+        <View className="rounded-2xl bg-surface border border-border p-5 gap-3">
+          <Text className="text-xl font-semibold text-foreground">Besoin d'aide ?</Text>
+          <Pressable
+            testID="parametres-aide-link"
+            onPress={() => router.push("/(tabs)/parametres/aide")}
+          >
+            <Text className="text-sm text-primary underline">Voir la FAQ et le support →</Text>
+          </Pressable>
+        </View>
+
         {/* RGPD section */}
         <View className="rounded-2xl bg-surface border border-border p-5 gap-4">
           <Text className="text-xl font-semibold text-foreground">Tes droits RGPD</Text>
