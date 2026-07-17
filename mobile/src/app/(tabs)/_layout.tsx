@@ -1,5 +1,5 @@
 import { Redirect, Tabs } from "expo-router";
-import { Home, Wallet, UsersRound, Moon } from "lucide-react-native";
+import { Home, Wallet, UsersRound, Moon, Settings } from "lucide-react-native";
 import { useAuthStore } from "@/store/auth-store";
 
 export default function TabsLayout() {
@@ -49,6 +49,13 @@ export default function TabsLayout() {
         options={{
           title: "Oracle",
           tabBarIcon: ({ color, size }) => <Moon color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="parametres"
+        options={{
+          title: "Paramètres",
+          tabBarIcon: ({ color, size }) => <Settings color={color} size={size} />,
         }}
       />
     </Tabs>
