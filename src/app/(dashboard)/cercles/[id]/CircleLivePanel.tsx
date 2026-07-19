@@ -40,7 +40,11 @@ export function CircleLivePanel({
         <span className="text-2xl font-semibold text-white">{currentFirstName[0]}</span>
       </div>
       <div>
-        <p className="text-2xl font-semibold text-[var(--foreground)]">
+        {/* Annoncé au changement de tour (1x), pas le décompte en secondes juste
+            en dessous — sinon un décompte aria-live="polite" mis à jour chaque
+            seconde spamme les lecteurs d'écran pendant toute la session live
+            (trouvé lors de l'audit accessibilité P6). */}
+        <p className="text-2xl font-semibold text-[var(--foreground)]" aria-live="polite">
           {isMyTurn ? "C'est ton tour" : `Soutien collectif en cours pour ${currentFirstName}`}
         </p>
         {displayMode === "small" && (
@@ -54,7 +58,7 @@ export function CircleLivePanel({
         )}
       </div>
       {secondsLeft !== null && (
-        <p className="text-4xl font-mono text-[var(--primary)]" aria-live="polite">
+        <p className="text-4xl font-mono text-[var(--primary-text)]">
           {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
         </p>
       )}

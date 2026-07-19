@@ -56,7 +56,7 @@ export default async function CerclesPage() {
         displayName={(profile as { full_name?: string } | null)?.full_name ?? user.email?.split("@")[0] ?? "Toi"}
         email={user.email}
       />
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <main id="main-content" className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
         <header className="space-y-2">
           <h1 className="text-3xl font-semibold text-[var(--foreground)]">Cercles d&apos;intention</h1>
           <p className="text-[var(--muted)] max-w-2xl">

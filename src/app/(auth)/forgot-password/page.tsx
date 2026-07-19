@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
       footer={
         <>
           De retour ?{" "}
-          <Link href={ROUTES.login} className="font-medium text-[var(--primary)] hover:underline">
+          <Link href={ROUTES.login} className="font-medium text-[var(--primary-text)] hover:underline">
             Connecte-toi
           </Link>
         </>

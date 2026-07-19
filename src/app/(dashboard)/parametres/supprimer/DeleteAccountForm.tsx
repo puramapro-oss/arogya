@@ -81,7 +81,7 @@ export function DeleteAccountForm({ email }: { email: string }) {
         />
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <Button
         type="submit"
@@ -131,7 +131,7 @@ export function CancelDeletionButton() {
       >
         {busy ? "Annulation…" : "Annuler la suppression"}
       </button>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }

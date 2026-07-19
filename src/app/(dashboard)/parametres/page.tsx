@@ -85,7 +85,7 @@ function RgpdActions() {
       <form action="/api/rgpd/export" method="post">
         <button
           type="submit"
-          className="text-sm font-medium text-[var(--primary)] underline"
+          className="text-sm font-medium text-[var(--primary-text)] underline"
           data-testid="rgpd-export"
         >
           Demander l'export complet de mes données (ZIP)

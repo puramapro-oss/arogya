@@ -14,7 +14,7 @@ export function RedeemButton({ rewardId, affordable, eligible }: RedeemButtonPro
 
   if (done) {
     return (
-      <p className="text-xs text-[var(--secondary)]" data-testid="boutique-redeem-success">
+      <p className="text-xs text-[var(--secondary-text)]" data-testid="boutique-redeem-success">
         Récompense appliquée !
       </p>
     );
@@ -33,7 +33,7 @@ export function RedeemButton({ rewardId, affordable, eligible }: RedeemButtonPro
         {!eligible ? "Non applicable" : affordable ? "Échanger" : "Points insuffisants"}
       </Button>
       {error && (
-        <p className="text-xs text-red-500" role="alert" data-testid="boutique-redeem-error">
+        <p className="text-xs text-red-600 dark:text-red-400" role="alert" data-testid="boutique-redeem-error">
           {error}
         </p>
       )}

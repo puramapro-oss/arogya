@@ -91,6 +91,7 @@ export function CreateCircleForm({ disabled }: { disabled: boolean }) {
               key={c}
               type="button"
               onClick={() => setCategory(c)}
+              aria-pressed={category === c}
               data-testid={`circle-category-${c}`}
               className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                 category === c
@@ -112,6 +113,7 @@ export function CreateCircleForm({ disabled }: { disabled: boolean }) {
               key={cap}
               type="button"
               onClick={() => setCapacity(cap)}
+              aria-pressed={capacity === cap}
               data-testid={`circle-capacity-${cap}`}
               className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                 capacity === cap
@@ -133,6 +135,7 @@ export function CreateCircleForm({ disabled }: { disabled: boolean }) {
               key={d}
               type="button"
               onClick={() => setDuration(d)}
+              aria-pressed={duration === d}
               data-testid={`circle-duration-${d}`}
               className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                 duration === d
@@ -164,7 +167,7 @@ export function CreateCircleForm({ disabled }: { disabled: boolean }) {
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-500" data-testid="create-circle-error">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400" data-testid="create-circle-error">
           {error}
         </p>
       )}

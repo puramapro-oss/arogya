@@ -63,7 +63,7 @@ export default async function OracleSommeilPage() {
         displayName={(profile as { full_name?: string } | null)?.full_name ?? user.email?.split("@")[0] ?? "Toi"}
         email={user.email}
       />
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 h-[calc(100vh-73px)] flex flex-col">
+      <main id="main-content" className="max-w-3xl mx-auto px-4 sm:px-6 py-8 h-[calc(100vh-73px)] flex flex-col">
         <header className="mb-4">
           <h1 className="text-2xl font-semibold text-[var(--foreground)]">Oracle du sommeil</h1>
           <HealthDisclaimerBanner />

@@ -103,7 +103,7 @@ export function AbonnementActions({ canceled }: { canceled: boolean }) {
         <button type="button" onClick={reactivate} disabled={busy} className="btn-primary w-full">
           {busy ? <Spinner size={16} /> : "Reprendre mon abonnement"}
         </button>
-        {error && <p role="alert" className="text-xs text-red-500 text-center">{error}</p>}
+        {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400 text-center">{error}</p>}
       </div>
     );
   }
@@ -130,7 +130,7 @@ export function AbonnementActions({ canceled }: { canceled: boolean }) {
             Non merci
           </button>
         </div>
-        {error && <p role="alert" className="text-xs text-red-500 text-center">{error}</p>}
+        {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400 text-center">{error}</p>}
       </div>
     );
   }
@@ -152,7 +152,7 @@ export function AbonnementActions({ canceled }: { canceled: boolean }) {
             Garder mon abonnement
           </button>
         </div>
-        {error && <p role="alert" className="text-xs text-red-500 text-center">{error}</p>}
+        {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400 text-center">{error}</p>}
       </div>
     );
   }
@@ -166,11 +166,11 @@ export function AbonnementActions({ canceled }: { canceled: boolean }) {
         type="button"
         onClick={() => setStep("retention")}
         disabled={busy}
-        className="text-sm text-red-500 underline flex-1 sm:flex-none sm:self-center"
+        className="text-sm text-red-600 dark:text-red-400 underline flex-1 sm:flex-none sm:self-center"
       >
         Annuler mon abonnement
       </button>
-      {error && <p role="alert" className="text-xs text-red-500 text-center w-full">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400 text-center w-full">{error}</p>}
     </div>
   );
 }

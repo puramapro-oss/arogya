@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Fait suivre le vrai thème appliqué par ThemeProvider (next-themes
+   attribute="class", classes .dark/.oled/.light sur <html>) plutôt que
+   prefers-color-scheme (comportement par défaut Tailwind v4 sans cette
+   ligne) — sinon tout utilitaire `dark:` répond à la préférence OS et
+   PAS au thème choisi en app (ex: OS clair + thème AROGYA "sombre"
+   sélectionné manuellement => `dark:text-red-400` ne s'applique jamais,
+   contraste texte d'erreur cassé). Audit accessibilité P6, cf ERRORS.md. */
+@custom-variant dark (&:where(.dark, .oled, .dark *, .oled *));
+
 /* ============================================================================
    AROGYA — Design tokens (Purama GOD MODE V3)
    Couleurs --primary / --secondary remplacées par init-app.sh.
@@ -45,6 +54,25 @@
   --radius-lg: 1.5rem;
   --radius-xl: 2rem;
   --radius-pill: 9999px;
+
+  /* --primary/--secondary bruts (#10B981/#06B6D4) sont conçus pour du texte
+     sur fond SOMBRE (7.79:1 / 8.14:1 mesuré) — utilisés tels quels comme
+     COULEUR DE TEXTE lisible (liens, statuts, montants — pas les boutons à
+     fond plein, déjà traités séparément dans Button.tsx), ils échouent WCAG
+     AA sur fond clair --background #FAFAF8 (2.43-2.49:1 mesuré, trouvé par
+     axe-core color-contrast lors de l'audit accessibilité P6 : liens Wallet
+     "Voir la boutique"/"Gagner plus", export RGPD Paramètres). Variante
+     "-text" = identique en dark/oled, assombrie en .light ci-dessous. */
+  --primary-text: var(--primary);
+  --secondary-text: var(--secondary);
+
+  /* Badge.tsx — texte de badge (variantStyles), même logique pour les
+     variantes success/warning/danger/gold (teintes Tailwind indépendantes
+     de --primary/--secondary). */
+  --badge-success-text: #34D399;
+  --badge-warning-text: #FBBF24;
+  --badge-danger-text: #F87171;
+  --badge-gold-text: #FFD700;
 }
 
 /* Thème clair (opt-in via ThemeToggle, next-themes attribute="class") — le dark reste
@@ -60,6 +88,16 @@
   --surface-glass-hover: rgba(255, 255, 255, 0.75);
   --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.08);
   --shadow-medium: 0 8px 32px rgba(0, 0, 0, 0.12);
+
+  /* Contrastes mesurés (WCAG formula) contre --background #FAFAF8 :
+     emerald-700 5.25:1, cyan-700 5.13:1, amber-700 4.81:1, red-700 6.19:1,
+     gold foncé #7A5C00 5.98:1 — tous >= 4.5:1 AA (texte normal, non-large). */
+  --primary-text: #047857;
+  --secondary-text: #0E7490;
+  --badge-success-text: #047857;
+  --badge-warning-text: #B45309;
+  --badge-danger-text: #B91C1C;
+  --badge-gold-text: #7A5C00;
 }
 
 .light body::before {

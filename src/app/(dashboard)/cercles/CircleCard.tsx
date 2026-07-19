@@ -66,7 +66,7 @@ export function CircleCard({
           {participantCount}/{capacityLabel} · {durationPerPersonMin} min/pers.
         </span>
       </div>
-      {error && <p role="alert" className="text-xs text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
       <button
         type="button"
         onClick={join}

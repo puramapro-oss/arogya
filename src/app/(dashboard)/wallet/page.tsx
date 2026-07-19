@@ -65,7 +65,7 @@ export default async function WalletPage() {
   return (
     <>
       <AppHeader displayName={displayName} email={user.email} />
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <main id="main-content" className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-semibold text-[var(--foreground)]">Wallet</h1>
           <p className="text-[var(--muted)] text-sm">
@@ -100,7 +100,7 @@ export default async function WalletPage() {
             </p>
             <Link
               href={ROUTES.boutique}
-              className="inline-block mt-3 text-xs text-[var(--primary)] underline"
+              className="inline-block mt-3 text-xs text-[var(--primary-text)] underline"
               data-testid="wallet-boutique-link"
             >
               Voir la boutique →
@@ -111,7 +111,7 @@ export default async function WalletPage() {
         <section className="glass p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">Historique</h2>
-            <Link href="/referral" className="text-xs text-[var(--primary)] hover:underline">
+            <Link href="/referral" className="text-xs text-[var(--primary-text)] hover:underline">
               Gagner plus →
             </Link>
           </div>
@@ -135,7 +135,7 @@ export default async function WalletPage() {
                   </div>
                   <p
                     className={`font-mono font-semibold ${
-                      tx.type.startsWith("credit") ? "text-[var(--secondary)]" : "text-[var(--muted)]"
+                      tx.type.startsWith("credit") ? "text-[var(--secondary-text)]" : "text-[var(--muted)]"
                     }`}
                   >
                     {tx.type.startsWith("credit") ? "+" : "−"}

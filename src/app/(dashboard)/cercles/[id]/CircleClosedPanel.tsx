@@ -35,7 +35,7 @@ export function CircleClosedPanel({
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center text-center gap-5">
-      <HeartHandshake size={40} strokeWidth={1.5} className="text-[var(--primary)]" />
+      <HeartHandshake size={40} strokeWidth={1.5} className="text-[var(--primary)]" aria-hidden="true" />
       <p className="text-xl font-semibold text-[var(--foreground)]">Cercle terminé. Merci.</p>
       {!ressentiSent ? (
         <div className="w-full max-w-sm space-y-3">

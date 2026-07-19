@@ -65,11 +65,18 @@ export function OracleChat({ conversationId, initialMessages, canAct }: OracleCh
 
   return (
     <div className="flex-1 flex flex-col min-h-0 glass rounded-[var(--radius-lg)] overflow-hidden">
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+      <div
+        ref={scrollRef}
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-label="Conversation avec l'Oracle du sommeil"
+        className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4"
+      >
         {messages.length === 0 && (
           <div className="flex flex-col items-center text-center gap-3 py-12 px-6">
             <div className="w-12 h-12 rounded-full flex items-center justify-center bg-[var(--surface)]">
-              <Moon size={22} strokeWidth={1.5} className="text-[var(--primary)]" />
+              <Moon size={22} strokeWidth={1.5} className="text-[var(--primary)]" aria-hidden="true" />
             </div>
             <p className="text-sm text-[var(--muted)] max-w-sm leading-relaxed">
               {ORACLE_SOMMEIL_WELCOME}
@@ -103,7 +110,7 @@ export function OracleChat({ conversationId, initialMessages, canAct }: OracleCh
       </div>
 
       {error && (
-        <p role="alert" className="px-4 pb-2 text-xs text-red-500">
+        <p role="alert" className="px-4 pb-2 text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}

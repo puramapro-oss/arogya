@@ -36,7 +36,7 @@ export default async function DashboardPage() {
   return (
     <>
       <AppHeader displayName={displayName} email={user.email} />
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <main id="main-content" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
         <header className="space-y-2">
           <h1 className="text-3xl font-semibold text-[var(--foreground)]">
             Bonjour {displayName} 👋

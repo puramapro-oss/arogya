@@ -35,7 +35,7 @@ export default async function DeleteAccountPage() {
           ← Paramètres
         </Link>
         <header className="space-y-2">
-          <p className="text-xs uppercase tracking-[0.18em] text-red-500">Action sensible</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-red-600 dark:text-red-400">Action sensible</p>
           <h1 className="text-3xl font-semibold text-[var(--foreground)]">
             Supprimer mon compte
           </h1>
@@ -83,7 +83,7 @@ function ScheduledNotice({
 }) {
   return (
     <section className="rounded-[var(--radius-lg)] border border-red-500/40 bg-red-500/5 p-5 space-y-3">
-      <p className="text-xl font-semibold text-red-500">Suppression programmée</p>
+      <p className="text-xl font-semibold text-red-600 dark:text-red-400">Suppression programmée</p>
       <p className="text-sm text-[var(--foreground)]">
         Tu as demandé la suppression le{" "}
         {new Date(requestedAt).toLocaleDateString("fr-FR", {

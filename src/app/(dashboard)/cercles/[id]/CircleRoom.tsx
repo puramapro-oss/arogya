@@ -197,7 +197,7 @@ export function CircleRoom({
 
         {status === "open" && (
           <div className="flex-1 flex flex-col items-center justify-center text-center gap-6">
-            <p className="text-lg text-[var(--foreground)]">
+            <p className="text-lg text-[var(--foreground)]" aria-live="polite">
               {groupSize} participant{groupSize > 1 ? "s" : ""} en attente
             </p>
             <ul className="flex flex-wrap justify-center gap-2">

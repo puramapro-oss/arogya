@@ -67,7 +67,7 @@ export default async function AbonnementPage() {
             </div>
 
             {subscription.status === "trialing" && access.trialDaysLeft !== null && (
-              <p className="text-sm text-[var(--primary)]">
+              <p className="text-sm text-[var(--primary-text)]">
                 {access.trialDaysLeft} jour{access.trialDaysLeft > 1 ? "s" : ""} d&apos;essai restant
                 {access.trialDaysLeft > 1 ? "s" : ""}.
               </p>

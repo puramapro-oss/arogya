@@ -51,7 +51,7 @@ export function WithdrawDialog({ availableCents }: WithdrawDialogProps) {
 
   if (done) {
     return (
-      <div className="glass p-4 text-sm text-[var(--secondary)]" data-testid="wallet-withdraw-success">
+      <div className="glass p-4 text-sm text-[var(--secondary-text)]" data-testid="wallet-withdraw-success">
         Demande de retrait envoyée. Traitement sous quelques jours ouvrés.
       </div>
     );
@@ -82,7 +82,7 @@ export function WithdrawDialog({ availableCents }: WithdrawDialogProps) {
         data-testid="wallet-withdraw-iban"
       />
       {(formError || error) && (
-        <p className="text-xs text-red-500" role="alert" data-testid="wallet-withdraw-error">
+        <p className="text-xs text-red-600 dark:text-red-400" role="alert" data-testid="wallet-withdraw-error">
           {formError ?? error}
         </p>
       )}

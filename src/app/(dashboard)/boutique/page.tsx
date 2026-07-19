@@ -46,7 +46,7 @@ export default async function BoutiquePage() {
   return (
     <>
       <AppHeader displayName={displayName} email={user.email} />
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <main id="main-content" className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-8">
         <header className="space-y-1">
           <h1 className="text-3xl font-semibold text-[var(--foreground)]">Boutique</h1>
           <p className="text-[var(--muted)] text-sm">

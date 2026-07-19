@@ -118,7 +118,7 @@ export function ParametresControls({ initial }: ParametresControlsProps) {
             Enregistrer
           </Button>
           {savedAt && !pending && (
-            <span className="text-xs text-[var(--secondary-soft)]">
+            <span className="text-xs text-[var(--secondary-soft)]" aria-live="polite">
               Sauvegardé à {savedAt.toLocaleTimeString("fr-FR")}.
             </span>
           )}
