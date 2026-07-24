@@ -52,6 +52,11 @@ export async function POST(req: NextRequest) {
 
   const rate = await checkRateLimit(`referral-track:${user.id}`);
   if (!rate.success) {
+    return NextResponse.json({ error: "Trop de tentatives. Reessaie dans quelques instants." }, { status: 429 });
+  }
+
+  const rate = await checkRateLimit(`referral-track:${user.id}`);
+  if (!rate.success) {
     return NextResponse.json({ error: "Trop de demandes, réessaie dans une minute." }, { status: 429 });
   }
 
