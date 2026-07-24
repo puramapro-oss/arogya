@@ -1,8 +1,9 @@
 /**
- * POST /api/stripe/webhook
- *   Signature Stripe vérifiée via STRIPE_WEBHOOK_SECRET. Idempotent (table
- *   stripe_events). Met à jour subscriptions + profiles + crée commission
- *   parrainage si applicable.
+ * POST /api/internal/stripe-fulfillment
+ *   Dispatché par karma après vérif Stripe centrale. Authentifié via
+ *   INTERNAL_WEBHOOK_SECRET + défense en profondeur via x-stripe-signature.
+ *   Idempotent (table stripe_events). Met à jour subscriptions + profiles +
+ *   crée commission parrainage si applicable.
  *
  * En mock-mode (MOCK_STRIPE_CONNECT=true) : accepte JSON brut sans signature.
  *
@@ -44,7 +45,14 @@ export async function POST(req: NextRequest) {
     }
     event = mock;
   } else {
-    const sig = req.headers.get("stripe-signature");
+    // 1. Vérifier secret interne (dispatcher karma)
+    const internalSecret = req.headers.get("x-internal-secret");
+    if (internalSecret !== process.env.INTERNAL_WEBHOOK_SECRET) {
+      return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+    }
+
+    // 2. Défense en profondeur : re-vérifier signature Stripe originale
+    const sig = req.headers.get("x-stripe-signature");
     const secret = process.env.STRIPE_WEBHOOK_SECRET;
     if (!sig || !secret) {
       return NextResponse.json(

@@ -149,6 +149,7 @@ export async function createCheckoutSession(opts: {
     subscription_data: {
       trial_period_days: plan.trialDays,
       metadata: {
+        app_slug: "arogya",
         app: "arogya",
         userId: opts.userId,
         period: plan.period,
@@ -156,6 +157,7 @@ export async function createCheckoutSession(opts: {
       },
     },
     metadata: {
+      app_slug: "arogya",
       app: "arogya",
       userId: opts.userId,
       period: plan.period,
