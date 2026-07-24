@@ -29,6 +29,7 @@ export default function GlobalError({
           <button type="button" onClick={() => reset()} className="btn-primary">
             Réessayer
           </button>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/" className="btn-secondary">
             Retour à l&apos;accueil
           </a>

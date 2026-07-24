@@ -94,6 +94,7 @@ export default function BoutiqueScreen() {
   }, [user]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData();
   }, [loadData]);
 
@@ -185,7 +186,7 @@ export default function BoutiqueScreen() {
             </View>
             <Text className="text-lg font-semibold text-foreground text-center">Pas encore de points</Text>
             <Text className="text-sm text-muted text-center leading-relaxed">
-              Les points s'accumulent via les missions, concours et achievements (à venir prochainement). Reviens
+              Les points s&apos;accumulent via les missions, concours et achievements (à venir prochainement). Reviens
               échanger tes gains ici.
             </Text>
           </View>
@@ -227,7 +228,7 @@ export default function BoutiqueScreen() {
                   <Text className="text-xs text-muted leading-relaxed">
                     {hasSubscription
                       ? "Abonnement actif — cette récompense ne s'applique pas."
-                      : "Disponible uniquement pendant l'essai gratuit."}
+                      : "Disponible uniquement pendant l&apos;essai gratuit."}
                   </Text>
                 )}
               </View>

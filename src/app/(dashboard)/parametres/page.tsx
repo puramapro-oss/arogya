@@ -88,7 +88,7 @@ function RgpdActions() {
           className="text-sm font-medium text-[var(--primary-text)] underline"
           data-testid="rgpd-export"
         >
-          Demander l'export complet de mes données (ZIP)
+          Demander l&apos;export complet de mes données (ZIP)
         </button>
       </form>
       <Link

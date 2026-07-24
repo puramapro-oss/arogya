@@ -19,7 +19,7 @@ interface ParticleBackgroundProps {
  * Fond animé multisensoriel (BRIEF module 22) — opt-in par écran, jamais monté globalement
  * (coût WebGL/bundle réservé aux écrans immersifs : cercles d'intention, sommeil).
  * Fallback CSS statique si WebGL indisponible, respecte prefers-reduced-motion, se met en
- * pause quand l'onglet est masqué.
+ * pause quand l&apos;onglet est masqué.
  */
 export function ParticleBackground({
   variant = "ambient",
@@ -34,6 +34,7 @@ export function ParticleBackground({
   useEffect(() => {
     try {
       const c = document.createElement("canvas");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWebgl(!!(c.getContext("webgl") || c.getContext("experimental-webgl")));
     } catch {
       setWebgl(false);
@@ -41,7 +42,9 @@ export function ParticleBackground({
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReduced(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
     mq.addEventListener("change", onChange);

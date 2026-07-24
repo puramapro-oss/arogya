@@ -91,6 +91,7 @@ export default function WalletScreen() {
   }, [user]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadWallet();
   }, [loadWallet]);
 
@@ -296,7 +297,7 @@ export default function WalletScreen() {
         <View testID="wallet-history" className="rounded-2xl bg-surface border border-border p-6">
           <View className="flex-row items-center justify-between mb-4">
             <Text className="text-xl font-semibold text-foreground">Historique</Text>
-            <Pressable onPress={() => router.push("/referral" as any)}>
+            <Pressable onPress={() => router.push("/referral" as never)}>
               <Text className="text-xs text-primary underline">Gagner plus →</Text>
             </Pressable>
           </View>

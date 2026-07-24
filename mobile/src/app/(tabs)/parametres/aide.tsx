@@ -241,7 +241,7 @@ export default function AideScreen() {
             <View className="flex-1">
               <Text className="text-sm font-medium text-foreground mb-1">Avertissement santé</Text>
               <Text className="text-xs text-muted leading-relaxed">
-                AROGYA n'est pas un dispositif médical. Les conseils fournis (cercles, Oracle du sommeil) sont à
+                AROGYA n&apos;est pas un dispositif médical. Les conseils fournis (cercles, Oracle du sommeil) sont à
                 visée éducative uniquement et ne remplacent jamais une consultation médicale. Si tu ressens des
                 symptômes physiques ou psychologiques, consulte un professionnel de santé.
               </Text>

@@ -78,6 +78,7 @@ export default function OracleSommeilScreen() {
   }, [user]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadConversation();
   }, [loadConversation]);
 

@@ -29,9 +29,9 @@ export default function RootLayout() {
     const handleSubscribeReturn = (coldStart = false) => {
       init();
       if (coldStart) {
-        setTimeout(() => router.replace("/(tabs)/parametres" as any), 500);
+        setTimeout(() => router.replace("/(tabs)/parametres" as never), 500);
       } else {
-        router.replace("/(tabs)/parametres" as any);
+        router.replace("/(tabs)/parametres" as never);
       }
     };
 

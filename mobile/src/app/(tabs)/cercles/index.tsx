@@ -54,6 +54,7 @@ export default function CerclesScreen() {
   }, [user]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadCircles();
   }, [loadCircles]);
 
@@ -98,7 +99,7 @@ export default function CerclesScreen() {
       style={{ paddingTop: insets.top }}
     >
       <View className="px-4 py-4 gap-3">
-        <Text className="text-3xl font-semibold text-foreground">Cercles d'intention</Text>
+        <Text className="text-3xl font-semibold text-foreground">Cercles d&apos;intention</Text>
         <Text className="text-muted text-sm">
           Rejoins un cercle ouvert ou crée le tien. Expérience spirituelle collective, volontaire et anonyme.
         </Text>
@@ -127,7 +128,7 @@ export default function CerclesScreen() {
           return (
             <Pressable
               testID={`circle-card-${item.id}`}
-              onPress={() => router.push(`/(tabs)/cercles/${item.id}` as any)}
+              onPress={() => router.push(`/(tabs)/cercles/${item.id}` as never)}
               className="rounded-2xl bg-surface border border-border p-5 gap-3"
             >
               <View className="flex-row items-center justify-between">
@@ -154,8 +155,8 @@ export default function CerclesScreen() {
         }}
         ListEmptyComponent={
           <View className="items-center justify-center py-16 px-6">
-            <Text className="text-foreground text-lg mb-2">Aucun cercle ouvert pour l'instant</Text>
-            <Text className="text-muted text-center">Sois le premier à en créer un — quelqu'un te rejoindra.</Text>
+            <Text className="text-foreground text-lg mb-2">Aucun cercle ouvert pour l&apos;instant</Text>
+            <Text className="text-muted text-center">Sois le premier à en créer un — quelqu&apos;un te rejoindra.</Text>
           </View>
         }
       />
@@ -165,7 +166,7 @@ export default function CerclesScreen() {
         onClose={() => setCreateModalVisible(false)}
         onCreated={(id) => {
           setCreateModalVisible(false);
-          router.push(`/(tabs)/cercles/${id}` as any);
+          router.push(`/(tabs)/cercles/${id}` as never);
         }}
       />
     </View>

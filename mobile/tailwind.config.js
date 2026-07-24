@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /** @type {import('tailwindcss').Config} */
 // Tokens miroir de src/app/globals.css (web) — cf CLAUDE.md §4 GOD MODE V3.
 module.exports = {

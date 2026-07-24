@@ -95,7 +95,7 @@ export function SignupForm({ nextPath, referralCode }: SignupFormProps) {
       >
         <p className="font-medium mb-1">Vérifie ta boîte mail</p>
         <p className="text-[var(--muted)]">
-          On t'a envoyé un lien à <strong className="text-[var(--foreground)]">{email}</strong>.
+          On t&apos;a envoyé un lien à <strong className="text-[var(--foreground)]">{email}</strong>.
           Clique dessus pour activer ton compte (pense à regarder les spams).
         </p>
       </div>

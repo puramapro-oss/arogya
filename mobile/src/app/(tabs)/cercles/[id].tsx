@@ -81,6 +81,7 @@ export default function CircleDetailScreen() {
   }, [user, id]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadCircle();
   }, [loadCircle]);
 

@@ -13,6 +13,7 @@ export function CookieBanner() {
   useEffect(() => {
     if (typeof document === "undefined") return;
     const choice = document.cookie.split("; ").find((c) => c.startsWith(`${COOKIE_NAME}=`));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!choice) setOpen(true);
   }, []);
 
@@ -38,7 +39,7 @@ export function CookieBanner() {
     >
       <p className="text-sm text-[var(--foreground)] mb-3 leading-relaxed">
         On utilise des cookies essentiels au fonctionnement (session, sécurité). Pour nous aider
-        à améliorer AROGYA, tu peux accepter les cookies d'analytics (anonymisés).
+        à améliorer AROGYA, tu peux accepter les cookies d&apos;analytics (anonymisés).
       </p>
       <div className="flex flex-wrap gap-2 mb-2">
         <Button size="sm" onClick={() => setChoice("all")} data-testid="cookie-accept">

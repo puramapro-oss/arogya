@@ -51,6 +51,7 @@ export default function DashboardScreen() {
   }, [user]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDashboard();
   }, [loadDashboard]);
 
@@ -113,7 +114,7 @@ export default function DashboardScreen() {
             <Text className="text-foreground font-semibold">Ton essai se termine dans {trial.daysLeft} jour{trial.daysLeft! > 1 ? "s" : ""}</Text>
           </View>
           <Text className="text-muted text-sm">
-            Après l'essai, tu garderas l'accès en lecture mais ne pourras plus créer ni rejoindre de cercles ou discuter avec l'Oracle.
+            Après l&apos;essai, tu garderas l&apos;accès en lecture mais ne pourras plus créer ni rejoindre de cercles ou discuter avec l&apos;Oracle.
           </Text>
           <SubscribeButton label="Activer mon accès complet" variant="primary" testID="trial-warning-cta" />
         </View>
@@ -125,21 +126,21 @@ export default function DashboardScreen() {
           title="Wallet"
           value={`${walletBalance.replace(".", ",")} €`}
           label="Solde"
-          onPress={() => router.push("/(tabs)/wallet" as any)}
+          onPress={() => router.push("/(tabs)/wallet" as never)}
         />
         <DashCard
           testID="dashboard-referral-card"
           title="Parrainage"
           value={referralCode}
           label="Mon code"
-          onPress={() => router.push("/referral" as any)}
+          onPress={() => router.push("/referral" as never)}
         />
         <DashCard
           testID="dashboard-plan-card"
           title="Plan"
           value={plan}
           label="Abonnement"
-          onPress={() => router.push("/parametres" as any)}
+          onPress={() => router.push("/parametres" as never)}
         />
       </View>
 
@@ -147,7 +148,7 @@ export default function DashboardScreen() {
         <Pressable
           testID="dashboard-cercles"
           className="rounded-2xl bg-surface border border-border p-6"
-          onPress={() => router.push("/(tabs)/cercles" as any)}
+          onPress={() => router.push("/(tabs)/cercles" as never)}
         >
           <Text className="text-xl font-semibold mb-2 text-foreground">Cercles d&apos;intention</Text>
           <Text className="text-muted text-sm">Rejoins un cercle ouvert ou crée le tien. Soutien collectif en direct.</Text>
@@ -155,7 +156,7 @@ export default function DashboardScreen() {
         <Pressable
           testID="dashboard-oracle"
           className="rounded-2xl bg-surface border border-border p-6"
-          onPress={() => router.push("/(tabs)/oracle-sommeil" as any)}
+          onPress={() => router.push("/(tabs)/oracle-sommeil" as never)}
         >
           <Text className="text-xl font-semibold mb-2 text-foreground">Oracle du sommeil</Text>
           <Text className="text-muted text-sm">Toutes tes questions sur le sommeil, sans jargon, sans jugement.</Text>

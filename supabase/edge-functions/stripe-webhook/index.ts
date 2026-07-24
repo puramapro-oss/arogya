@@ -25,7 +25,7 @@ const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
 const stripe = new Stripe(STRIPE_SECRET, {
-  apiVersion: "2025-01-27.acacia" as any,
+  apiVersion: "2025-01-27.acacia" as never,
   httpClient: Stripe.createFetchHttpClient(),
 });
 

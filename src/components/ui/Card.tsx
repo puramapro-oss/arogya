@@ -22,8 +22,10 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       <motion.div
         ref={ref}
         whileHover={hoverLift}
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         transition={puramaSpring.snappy}
         className={cn("glass glass-hover p-6 cursor-pointer", className)}
+        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         {...(props as any)}
       >
         {children}

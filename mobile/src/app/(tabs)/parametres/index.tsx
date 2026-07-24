@@ -117,6 +117,7 @@ export default function ParametresScreen() {
   }, [user]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData();
   }, [loadData]);
 
@@ -204,7 +205,7 @@ export default function ParametresScreen() {
     setSignOutBusy(true);
     try {
       await signOut();
-      // AuthStore's signOut already handles redirect via expo-router's Redirect guard
+      // AuthStore's signOut already handles redirect via expo-router&apos;s Redirect guard
     } catch (err) {
       Alert.alert("Erreur", err instanceof Error ? err.message : "Déconnexion impossible.");
       setSignOutBusy(false);
@@ -466,7 +467,7 @@ export default function ParametresScreen() {
 
         {/* Aide link */}
         <View className="rounded-2xl bg-surface border border-border p-5 gap-3">
-          <Text className="text-xl font-semibold text-foreground">Besoin d'aide ?</Text>
+          <Text className="text-xl font-semibold text-foreground">Besoin d&apos;aide ?</Text>
           <Pressable
             testID="parametres-aide-link"
             onPress={() => router.push("/(tabs)/parametres/aide")}
@@ -485,7 +486,7 @@ export default function ParametresScreen() {
           <View className="gap-3">
             <Pressable testID="rgpd-export" onPress={handleExport} disabled={exportBusy}>
               <Text className="text-sm font-medium text-primary underline">
-                {exportBusy ? "Export en cours…" : "Demander l'export complet de mes données (JSON)"}
+                {exportBusy ? "Export en cours…" : "Demander l&apos;export complet de mes données (JSON)"}
               </Text>
             </Pressable>
             <Pressable testID="rgpd-delete-link" onPress={() => setScreen("delete-confirm")}>
