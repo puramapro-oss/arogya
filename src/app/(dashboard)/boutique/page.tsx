@@ -24,6 +24,7 @@ const REWARDS = [
 ] as const;
 
 export default async function BoutiquePage() {
+  const now = new Date();
   const supabase = await getSupabaseServer();
   const {
     data: { user },
@@ -40,8 +41,7 @@ export default async function BoutiquePage() {
     (profile as { full_name?: string } | null)?.full_name ?? user.email?.split("@")[0] ?? "Toi";
   const points = ((wallet as { points_balance?: number } | null)?.points_balance ?? 0) as number;
   const trialEndsAt = (profile as { trial_ends_at?: string | null } | null)?.trial_ends_at ?? null;
-  // eslint-disable-next-line react-hooks/pure
-  const trialActive = !!trialEndsAt && new Date(trialEndsAt).getTime() > Date.now();
+  const trialActive = !!trialEndsAt && new Date(trialEndsAt).getTime() > now;
   const hasSubscription = !!subscription;
 
   return (
