@@ -95,7 +95,7 @@ export async function handleInvoicePayment(
 
   if (payment) {
     const issued = new Date();
-    const invoiceNumber = `FA-${issued.getFullYear()}-${String(Date.now()).slice(-6)}`;
+    const { data: invoiceNumber } = await service.rpc("next_invoice_number");
     await service.from("invoices").insert({
       payment_id: payment.id,
       invoice_number: invoiceNumber,
