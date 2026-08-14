@@ -119,6 +119,7 @@ export async function createCheckoutSession(opts: {
   successUrl: string;
   cancelUrl: string;
   referralCode?: string;
+  idempotencyKey: string;
 }): Promise<{ url: string; sessionId: string; mocked: boolean }> {
   const plan = PLANS[opts.period];
   if (!plan) throw new Error(`Période inconnue : ${opts.period}`);
@@ -165,7 +166,7 @@ export async function createCheckoutSession(opts: {
     },
     success_url: opts.successUrl,
     cancel_url: opts.cancelUrl,
-  });
+  }, { idempotencyKey: opts.idempotencyKey });
 
   return {
     url: session.url ?? opts.cancelUrl,

@@ -22,7 +22,7 @@ export function CheckoutButton({
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ period, returnUrl }),
+        body: JSON.stringify({ period, returnUrl, idempotencyKey: crypto.randomUUID() }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) {

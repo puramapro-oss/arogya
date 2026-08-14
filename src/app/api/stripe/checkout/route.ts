@@ -11,9 +11,12 @@ import { getSupabaseServer } from "@/lib/supabase-server";
 import { createCheckoutSession, isStripeMocked } from "@/lib/stripe";
 import { checkRateLimit } from "@/lib/rate-limit";
 
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const schema = z.object({
   period: z.enum(["monthly", "annual"]),
   returnUrl: z.string().url().optional(),
+  idempotencyKey: z.string().regex(uuidRegex, "Clé invalide"),
 });
 
 export async function POST(req: NextRequest) {
@@ -50,6 +53,7 @@ export async function POST(req: NextRequest) {
       successUrl,
       cancelUrl,
       referralCode,
+      idempotencyKey: parsed.data.idempotencyKey,
     });
 
     // En mock-mode, on simule le succès immédiatement côté DB pour offrir
