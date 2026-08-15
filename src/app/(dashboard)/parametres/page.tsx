@@ -55,11 +55,22 @@ export default async function ParametresPage() {
 
         <Link
           href="/parametres/abonnement"
-          className="glass glass-hover flex items-center justify-between p-5 mb-8 rounded-[var(--radius-lg)]"
+          className="glass glass-hover flex items-center justify-between p-5 mb-4 rounded-[var(--radius-lg)]"
         >
           <span>
             <span className="block font-medium text-[var(--foreground)]">Abonnement</span>
             <span className="block text-sm text-[var(--muted)]">Essai, facturation, annulation</span>
+          </span>
+          <span aria-hidden="true" className="text-[var(--muted)]">→</span>
+        </Link>
+
+        <Link
+          href="/parametres/factures"
+          className="glass glass-hover flex items-center justify-between p-5 mb-8 rounded-[var(--radius-lg)]"
+        >
+          <span>
+            <span className="block font-medium text-[var(--foreground)]">Factures</span>
+            <span className="block text-sm text-[var(--muted)]">Historique de facturation, téléchargement PDF</span>
           </span>
           <span aria-hidden="true" className="text-[var(--muted)]">→</span>
         </Link>
