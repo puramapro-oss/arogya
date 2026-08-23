@@ -12,5 +12,6 @@
       "path": "/api/cron/trial-will-end",
       "schedule": "0 9 * * *"
     }
-  ]
+  ],
+  "installCommand": "git config --global url.\"https://${SMARANA_GIT_TOKEN}@github.com/\".insteadOf \"ssh://git@github.com/\" && npm install"
 }

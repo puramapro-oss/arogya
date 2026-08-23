@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import path from "node:path";
 
 // CSP scopée aux services réellement appelés côté client (audit security-agent
 // 2026-07-10) : Supabase (auth.purama.dev, fetch + websocket Realtime),
@@ -38,13 +37,6 @@ const nextConfig: NextConfig = {
   experimental: {
     externalDir: true,
     optimizePackageImports: ["lucide-react", "framer-motion", "recharts"],
-  },
-  outputFileTracingRoot: path.join(__dirname, '..'),
-  turbopack: {
-    root: path.join(__dirname, '..'),
-    resolveAlias: {
-      '@purama/smarana': '../packages/smarana/src/index.ts',
-    },
   },
   images: {
     formats: ["image/avif", "image/webp"],
