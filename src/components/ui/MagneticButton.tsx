@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode, type MouseEvent } from "react";
+import { useState, type ReactNode, type MouseEvent } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { puramaSpring } from "@/lib/motion";

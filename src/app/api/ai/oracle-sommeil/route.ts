@@ -122,6 +122,7 @@ export async function POST(req: NextRequest) {
       systemPrompt: ORACLE_SOMMEIL_SYSTEM_PROMPT,
       messages,
       maxTokens: 1024,
+      userId: user.id,
     });
 
     await supabase.from("messages").insert({

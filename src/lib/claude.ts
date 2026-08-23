@@ -1,5 +1,5 @@
 /**
- * AROGYA — Anthropic client wrapper.
+ * AROGYA — Anthropic client wrapper via @purama/smarana.
  *
  * Trois variantes par défaut (via env, jamais hardcodé) :
  *   - MAIN  : claude-sonnet-4-6      → IA conversationnelle, génération
@@ -10,32 +10,18 @@
  *   - L'IA ne dit JAMAIS qu'elle est Claude/Anthropic.
  *   - Elle s'identifie comme "AROGYA" — son persona est défini dans le
  *     systemPrompt côté caller (à adapter selon le domaine de l'app).
+ *
+ * Loi 1 SMARANA-BRIEF.md : "Aucune app n'appelle l'API directement. Tout passe par smarana.ask()."
+ * AROGYA ne détient plus de client Anthropic — mémoire cross-écosystème + cache + usage
+ * centralisés dans @purama/smarana (packages/smarana).
  */
 
-import Anthropic from "@anthropic-ai/sdk";
+import { smarana } from '@purama/smarana';
 
-let cachedClient: Anthropic | null = null;
-
-function getClient(): Anthropic {
-  if (cachedClient) return cachedClient;
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) {
-    throw new Error("ANTHROPIC_API_KEY manquant — la couche IA ne peut pas démarrer.");
-  }
-  cachedClient = new Anthropic({ apiKey });
-  return cachedClient;
-}
-
-export type ClaudeTier = "main" | "fast" | "pro";
-
-function getModelId(tier: ClaudeTier): string {
-  if (tier === "fast") return process.env.ANTHROPIC_MODEL_FAST ?? "claude-haiku-4-5-20251001";
-  if (tier === "pro") return process.env.ANTHROPIC_MODEL_PRO ?? "claude-opus-4-7";
-  return process.env.ANTHROPIC_MODEL_MAIN ?? "claude-sonnet-4-6";
-}
+export type ClaudeTier = 'main' | 'fast' | 'pro';
 
 export interface ChatMessage {
-  role: "user" | "assistant";
+  role: 'user' | 'assistant';
   content: string;
 }
 
@@ -44,23 +30,7 @@ export interface AskClaudeOptions {
   systemPrompt: string;
   messages: ChatMessage[];
   maxTokens?: number;
-  temperature?: number;
-}
-
-export async function askClaude(opts: AskClaudeOptions): Promise<string> {
-  const client = getClient();
-  const model = getModelId(opts.tier ?? "main");
-  const response = await client.messages.create({
-    model,
-    max_tokens: opts.maxTokens ?? 4096,
-    temperature: opts.temperature ?? 0.7,
-    system: opts.systemPrompt,
-    messages: opts.messages.map((m) => ({ role: m.role, content: m.content })),
-  });
-
-  const block = response.content[0];
-  if (block && block.type === "text") return block.text;
-  return "";
+  userId?: string;
 }
 
 export interface AskClaudeDetailedResult {
@@ -70,62 +40,38 @@ export interface AskClaudeDetailedResult {
   outputTokens: number;
 }
 
-/** Comme askClaude(), mais renvoie aussi le modèle + tokens (pour persistance en DB). */
-export async function askClaudeDetailed(opts: AskClaudeOptions): Promise<AskClaudeDetailedResult> {
-  const client = getClient();
-  const model = getModelId(opts.tier ?? "main");
-  const response = await client.messages.create({
-    model,
-    max_tokens: opts.maxTokens ?? 4096,
-    temperature: opts.temperature ?? 0.7,
-    system: opts.systemPrompt,
-    messages: opts.messages.map((m) => ({ role: m.role, content: m.content })),
-  });
-  const block = response.content[0];
-  return {
-    text: block && block.type === "text" ? block.text : "",
-    model,
-    inputTokens: response.usage.input_tokens,
-    outputTokens: response.usage.output_tokens,
-  };
-}
-
-export async function askClaudeJSON<T>(
-  opts: AskClaudeOptions & { schemaHint: string }
-): Promise<T> {
-  const enrichedSystem = `${opts.systemPrompt}\n\nIMPORTANT: réponds UNIQUEMENT avec un JSON valide qui matche ce schéma :\n${opts.schemaHint}\nAucun texte avant ou après. Pas de markdown. Pas de \`\`\`.`;
-  const text = await askClaude({ ...opts, systemPrompt: enrichedSystem });
-  const cleaned = text
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/```\s*$/i, "");
-  try {
-    return JSON.parse(cleaned) as T;
-  } catch {
-    throw new Error("Réponse IA non-parsable en JSON. Réessaie ou contacte le support.");
-  }
-}
-
 /**
- * Stream une réponse Claude. Retourne un AsyncIterable<string> des deltas texte.
- * Compatible avec les SSE Next.js Route Handlers.
+ * Wrapper askClaudeDetailed — garde la signature existante d'AROGYA pour ne pas
+ * casser les routes, mais délègue à smarana.ask() internement.
+ * Les `messages` sont transformés : tout sauf le dernier → `recentMessages`,
+ * le dernier message user → `message`.
  */
-export async function* streamClaude(opts: AskClaudeOptions): AsyncGenerator<string> {
-  const client = getClient();
-  const model = getModelId(opts.tier ?? "main");
-  const stream = await client.messages.stream({
-    model,
-    max_tokens: opts.maxTokens ?? 4096,
-    temperature: opts.temperature ?? 0.7,
+export async function askClaudeDetailed(opts: AskClaudeOptions): Promise<AskClaudeDetailedResult> {
+  // Sépare le dernier message user du reste de l'historique
+  const recentMessages = opts.messages.slice(0, -1);
+  const lastMessage = opts.messages[opts.messages.length - 1];
+  const message = lastMessage?.role === 'user' ? lastMessage.content : '';
+
+  if (!message) {
+    throw new Error('Aucun message user trouvé dans l\'historique — askClaudeDetailed requiert au moins un message user.');
+  }
+
+  const result = await smarana.ask({
+    appSlug: 'arogya',
+    userId: opts.userId,
     system: opts.systemPrompt,
-    messages: opts.messages.map((m) => ({ role: m.role, content: m.content })),
+    recentMessages: recentMessages.length > 0 ? recentMessages : undefined,
+    message,
+    tier: opts.tier ?? 'main',
+    maxTokens: opts.maxTokens ?? 4096,
   });
 
-  for await (const event of stream) {
-    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-      yield event.delta.text;
-    }
-  }
+  return {
+    text: result.text,
+    model: result.model,
+    inputTokens: result.tokensIn,
+    outputTokens: result.tokensOut,
+  };
 }
 
 /**

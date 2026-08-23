@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 // CSP scopée aux services réellement appelés côté client (audit security-agent
 // 2026-07-10) : Supabase (auth.purama.dev, fetch + websocket Realtime),
@@ -29,11 +30,24 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Package workspace `@purama/smarana` livré en source TS (pas de build step, cf packages/ui) —
+  // Next.js n'applique SWC qu'aux packages listés ici, sinon node_modules est ignoré par défaut.
+  transpilePackages: ['@purama/smarana'],
+  // `@purama/smarana` vit hors de `arogya/` (lié par symlink npm `file:../packages/smarana`) —
+  // sans ce flag, Next refuse de bundler un module résolu en dehors du dossier racine du projet.
+  experimental: {
+    externalDir: true,
+    optimizePackageImports: ["lucide-react", "framer-motion", "recharts"],
+  },
+  outputFileTracingRoot: path.join(__dirname, '..'),
+  turbopack: {
+    root: path.join(__dirname, '..'),
+    resolveAlias: {
+      '@purama/smarana': '../packages/smarana/src/index.ts',
+    },
+  },
   images: {
     formats: ["image/avif", "image/webp"],
-  },
-  experimental: {
-    optimizePackageImports: ["lucide-react", "framer-motion", "recharts"],
   },
   async headers() {
     const headers = [{ source: "/:path*", headers: SECURITY_HEADERS }];

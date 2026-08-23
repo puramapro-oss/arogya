@@ -15,11 +15,11 @@ export function isNativePlatform(): boolean {
   return false;
 }
 
-export async function hapticImpact(_intensity: HapticIntensity = "light"): Promise<void> {
+export async function hapticImpact(): Promise<void> {
   // no-op web
 }
 
-export async function hapticNotification(_type: "success" | "warning" | "error" = "success"): Promise<void> {
+export async function hapticNotification(): Promise<void> {
   // no-op web
 }
 

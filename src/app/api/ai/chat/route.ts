@@ -109,6 +109,7 @@ export async function POST(req: NextRequest) {
       systemPrompt: CHAT_SAV_SYSTEM_PROMPT,
       messages,
       maxTokens: 512,
+      userId: user.id,
     });
 
     await supabase.from("messages").insert({

@@ -36,12 +36,12 @@ const client = new pg.Client({
   statement_timeout: 60000,
 });
 
-console.log(`[migration] connexion à ${host}:5432 (postgres)…`);
+console.error(`[migration] connexion à ${host}:5432 (postgres)…`);
 try {
   await client.connect();
-  console.log(`[migration] OK. Exécution de ${sqlFile} (${sql.length} octets)…`);
+  console.error(`[migration] OK. Exécution de ${sqlFile} (${sql.length} octets)…`);
   await client.query(sql);
-  console.log(`[migration] ✅ Succès.`);
+  console.error(`[migration] ✅ Succès.`);
 } catch (err) {
   console.error(`[migration] ❌ ${err.message}`);
   if (err.position) console.error(`  position: ${err.position}`);

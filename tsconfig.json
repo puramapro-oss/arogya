@@ -18,8 +18,10 @@
         "name": "next"
       }
     ],
+    "allowImportingTsExtensions": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@purama/smarana": ["../packages/smarana/src/index.ts"]
     }
   },
   "include": [

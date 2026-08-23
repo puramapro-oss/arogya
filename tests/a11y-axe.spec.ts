@@ -105,9 +105,9 @@ async function scanPage(page: Page, label: string): Promise<Violation[]> {
   const blocking = violations.filter((v) => v.impact === "critical" || v.impact === "serious");
   // Toujours loggé (même 0) — traçabilité avant/après fix exigée par l'audit P6.
 
-  console.log(`\n[axe] ${label} — ${violations.length} violation(s) totale(s), ${blocking.length} bloquante(s)`);
+  console.error(`\n[axe] ${label} — ${violations.length} violation(s) totale(s), ${blocking.length} bloquante(s)`);
   for (const v of violations) {
-    console.log(`  [${v.impact}] ${v.id} — ${v.help} (${v.nodes.length} nœud(s): ${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
+    console.error(`  [${v.impact}] ${v.id} — ${v.help} (${v.nodes.length} nœud(s): ${v.nodes.map((n) => n.target.join(" ")).join(", ")})`);
   }
   return blocking;
 }

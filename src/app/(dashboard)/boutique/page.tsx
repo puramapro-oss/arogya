@@ -41,7 +41,7 @@ export default async function BoutiquePage() {
     (profile as { full_name?: string } | null)?.full_name ?? user.email?.split("@")[0] ?? "Toi";
   const points = ((wallet as { points_balance?: number } | null)?.points_balance ?? 0) as number;
   const trialEndsAt = (profile as { trial_ends_at?: string | null } | null)?.trial_ends_at ?? null;
-  const trialActive = !!trialEndsAt && new Date(trialEndsAt).getTime() > now;
+  const trialActive = !!trialEndsAt && new Date(trialEndsAt).getTime() > now.getTime();
   const hasSubscription = !!subscription;
 
   return (

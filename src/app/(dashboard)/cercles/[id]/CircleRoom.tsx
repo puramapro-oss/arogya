@@ -37,7 +37,7 @@ interface CircleRoomProps {
 export function CircleRoom({
   circleId,
   categoryLabel,
-  capacity,
+  capacity: _capacity,
   durationPerPersonMin,
   status: initialStatus,
   currentTurnIndex: initialTurnIndex,

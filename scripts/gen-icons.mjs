@@ -34,7 +34,7 @@ async function writePng(name, size, opts = {}) {
   const svg = svgIcon({ size, ...opts });
   const buf = await sharp(Buffer.from(svg)).png().toBuffer();
   await writeFile(path.join(OUT_DIR, name), buf);
-  console.log(`✓ ${name} (${size}x${size})`);
+  console.error(`✓ ${name} (${size}x${size})`);
 }
 
 async function main() {

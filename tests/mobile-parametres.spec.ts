@@ -31,7 +31,6 @@ const SUPABASE_URL = env.NEXT_PUBLIC_SUPABASE_URL ?? "https://auth.purama.dev";
 const SERVICE_ROLE_KEY = env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 const SCHEMA = env.NEXT_PUBLIC_SUPABASE_DB_SCHEMA ?? "arogya";
 const MOBILE_BASE_URL = "http://localhost:8081"; // Expo web preview
-const WEB_API_BASE = "http://localhost:3000"; // Next.js API routes (mobile calls these via Bearer)
 
 async function supabaseAdminFetch(pathAndQuery: string, init: RequestInit = {}) {
   return fetch(`${SUPABASE_URL}${pathAndQuery}`, {

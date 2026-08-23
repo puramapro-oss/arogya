@@ -36,7 +36,7 @@ for (const line of env.split("\n")) {
   if (OVERRIDES[key]) val = OVERRIDES[key];
   desired.set(key, val);
 }
-console.log(`[sync] ${desired.size} vars à synchroniser.`);
+console.error(`[sync] ${desired.size} vars à synchroniser.`);
 
 // 2) Fetch existing
 const listRes = await fetch(
@@ -80,12 +80,12 @@ for (const [key, value] of desired) {
   const j = await createRes.json();
   if (j.created || j.key === key) {
     okCount++;
-    console.log(`  ✓ ${key}`);
+    console.error(`  ✓ ${key}`);
   } else {
     failCount++;
-    console.log(`  ✗ ${key}: ${JSON.stringify(j).slice(0, 200)}`);
+    console.error(`  ✗ ${key}: ${JSON.stringify(j).slice(0, 200)}`);
   }
 }
 
-console.log(`\nOK: ${okCount}  Fail: ${failCount}`);
+console.error(`\nOK: ${okCount}  Fail: ${failCount}`);
 process.exit(failCount > 0 ? 1 : 0);
