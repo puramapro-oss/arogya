@@ -16,10 +16,10 @@ export default function CgvPage() {
       <h2 className="text-2xl font-semibold mt-8">Article 2 — Plans tarifaires</h2>
       <ul className="list-disc pl-6 space-y-1">
         <li>
-          <strong>Standard</strong> : 9,99 €/mois.
+          <strong>Mensuel</strong> : 9,99 €/mois (-10% le premier mois, soit 8,99 €).
         </li>
         <li>
-          <strong>Premium</strong> : 19,99 €/mois.
+          <strong>Annuel</strong> : 79,99 €/an (-33%).
         </li>
       </ul>
       <p>TVA non applicable, art. 293 B du CGI (franchise en base de TVA).</p>

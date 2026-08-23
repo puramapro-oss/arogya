@@ -213,4 +213,42 @@ horodatée (écriture DB réelle, anti-duplication garantie), export RGPD + supp
 
 ---
 
-VERDICT:arogya:ORANGE:3
+## Remédiation — 2026-08-23
+
+**CORRIGÉ le 2026-08-23 : Gap #1** (Majeur) — `src/app/legal/cgv/page.tsx` Article 2 remplacé :
+"Standard 9,99€/Premium 19,99€" (fictif) → "Mensuel 9,99€/mois (-10% le 1er mois) · Annuel
+79,99€/an (-33%)", identique aux tarifs réels `stripe.ts`/`pricing/page.tsx`.
+
+**CORRIGÉ le 2026-08-23 : Gap #2** (Mineur) — `LegalReacceptanceGate` monté et lien interne
+corrigé :
+- `src/lib/legal/components/LegalReacceptanceGate.tsx` : ajout d'une map `DOC_HREFS` vers les
+  vraies routes AROGYA (`/legal/mentions-legales`, `/legal/cgu`, `/legal/cgv`,
+  `/legal/confidentialite`) remplaçant le lien cassé `/${current}`/`/politique-confidentialite`.
+- Nouveau `src/app/(dashboard)/layout.tsx` (n'existait pas — layout de groupe, aucune URL
+  ajoutée, s'applique à toutes les pages privées) : lit `legal_acceptances` pour l'utilisateur
+  connecté, calcule `docsEnAttente` via `computeDocsEnAttente` (socle `src/lib/legal/versions.ts`),
+  et rend le gate si non-vide.
+- Nouveau `src/components/legal/LegalReacceptanceGateWrapper.tsx` : pont client (le layout est
+  un Server Component, il ne peut pas passer `onAccept` en fonction à un Client Component) —
+  fournit `onAccept` en appelant `POST /api/legal/accept` (route existante, inchangée).
+- **Correctif de sécurité fonctionnelle découvert pendant l'implémentation** : `doc_type
+  "mentions"` fait partie de `CURRENT_LEGAL_VERSIONS` mais n'est **jamais** écrit dans
+  `legal_acceptances` par aucun code du repo (`recordLegalAcceptance()` dans `SignupForm.tsx`
+  ne couvre que `cgu`/`cgv`/`confidentialite`, grep sur `docType: "mentions"` = 0 résultat
+  ailleurs). Monter le gate sans filtrer aurait affiché un blocage **impossible à lever** pour
+  100% des utilisateurs (mentions légales jamais "acceptées" = toujours en attente). Le layout
+  exclut donc explicitement `mentions` du périmètre de ré-acceptation, cohérent avec
+  `LegalAcceptanceNotice` qui ne propose déjà que 3 documents à l'inscription.
+- Effet observable : tout utilisateur déjà connecté verra le gate une fois au prochain accès
+  au dashboard (CGU/CGV/confidentialité 1.0 créées le 2026-08-23, aucune acceptation
+  antérieure enregistrée) — comportement attendu, pas une régression : c'est le mécanisme qui
+  devient enfin opérationnel.
+
+**CORRIGÉ le 2026-08-23 : Gap #3** (Cosmétique) — `src/app/(dashboard)/parametres/page.tsx:116` :
+libellé bouton RGPD legacy "(ZIP)" → "(JSON)", conforme à `api/rgpd/export/route.ts` qui renvoie
+bien du JSON.
+
+Vérifications : `npx tsc --noEmit` → 0 erreur. `npm run build` → succès (0 erreur/fail).
+Pas de `.claude/hooks/gate.sh` dans cette app (non applicable).
+
+VERDICT:arogya:ORANGE:3 → **3/3 gaps corrigés**
