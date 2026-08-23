@@ -85,6 +85,20 @@ export default async function ParametresPage() {
           </p>
           <RgpdActions />
         </section>
+
+        <Link
+          href="/parametres/ma-memoire"
+          className="glass glass-hover flex items-center justify-between p-5 mt-4 rounded-[var(--radius-lg)]"
+          data-testid="ma-memoire-link"
+        >
+          <span>
+            <span className="block font-medium text-[var(--foreground)]">Ma mémoire</span>
+            <span className="block text-sm text-[var(--muted)]">
+              Historique des acceptations légales (CGU, CGV, confidentialité)
+            </span>
+          </span>
+          <span aria-hidden="true" className="text-[var(--muted)]">→</span>
+        </Link>
       </div>
     </main>
   );

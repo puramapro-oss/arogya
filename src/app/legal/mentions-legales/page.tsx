@@ -30,8 +30,8 @@ export default function MentionsLegalesPage() {
 
       <h2 className="text-2xl font-semibold mt-8">Hébergement</h2>
       <p>
-        L&apos;application web est hébergée par <strong>Vercel Inc.</strong> (340 S Lemon Ave #4133,
-        Walnut, CA 91789, USA), avec basculement EU lorsque possible.
+        L&apos;application web est hébergée par <strong>Vercel Inc.</strong> (440 N Barranca Avenue
+        #4133, Covina, CA 91723, USA), avec basculement EU lorsque possible.
       </p>
       <p>
         Backend Supabase auto-hébergé sur infrastructure <strong>Hostinger VPS</strong> (Allemagne, UE).

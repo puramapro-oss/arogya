@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ROUTES } from "@/lib/routes";
 import { CHAT_SAV_WELCOME } from "@/lib/faq";
+import AIDisclosure from "@/lib/legal/components/AIDisclosure";
 
 interface Message {
   role: "user" | "assistant";
@@ -69,6 +70,7 @@ export function SavChatWidget({ isAuthed }: SavChatWidgetProps) {
 
   return (
     <div className="glass p-4 sm:p-6 space-y-4" data-testid="sav-chat-widget">
+      <AIDisclosure appName="AROGYA" className="text-xs text-[var(--muted)]" />
       <div className="space-y-3 max-h-96 overflow-y-auto">
         {messages.map((m, i) => (
           <div

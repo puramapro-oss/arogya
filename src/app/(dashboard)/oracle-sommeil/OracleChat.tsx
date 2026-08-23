@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Moon, Send } from "lucide-react";
 import { Spinner } from "@/components/ui/Spinner";
 import { ORACLE_SOMMEIL_WELCOME } from "@/lib/oracle-sommeil";
+import AIDisclosure from "@/lib/legal/components/AIDisclosure";
 
 export interface OracleMessage {
   id: string;
@@ -65,6 +66,11 @@ export function OracleChat({ conversationId, initialMessages, canAct }: OracleCh
 
   return (
     <div className="flex-1 flex flex-col min-h-0 glass rounded-[var(--radius-lg)] overflow-hidden">
+      <AIDisclosure
+        appName="AROGYA"
+        extra="Ne remplace pas un avis médical."
+        className="px-4 pt-3 text-xs text-[var(--muted)]"
+      />
       <div
         ref={scrollRef}
         role="log"

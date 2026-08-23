@@ -9,6 +9,21 @@ import { traduireErreurAuth } from "@/lib/auth-errors";
 import { passwordSchema } from "@/lib/auth-validation";
 import { ROUTES } from "@/lib/routes";
 import { getSupabaseBrowser } from "@/lib/supabase";
+import LegalAcceptanceNotice from "@/lib/legal/components/LegalAcceptanceNotice";
+
+/** Preuve d'acceptation horodatée (NIYAMA-BRIEF.md §1) — la version acceptée est
+ * toujours dérivée côté serveur, jamais envoyée par le client (piège PIEGES.md §16). */
+function recordLegalAcceptance() {
+  for (const docType of ["cgu", "cgv", "confidentialite"] as const) {
+    fetch("/api/legal/accept", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ docType }),
+    }).catch(() => {
+      // Best-effort : ne bloque jamais la création de compte si l'enregistrement échoue.
+    });
+  }
+}
 
 const schema = z
   .object({
@@ -71,6 +86,8 @@ export function SignupForm({ nextPath, referralCode }: SignupFormProps) {
         setLoading(false);
         return;
       }
+      recordLegalAcceptance();
+
       // Si la confirmation email est désactivée côté GOTRUE (autoconfirm),
       // on a déjà une session — on peut router direct.
       if (data.session) {
@@ -146,6 +163,12 @@ export function SignupForm({ nextPath, referralCode }: SignupFormProps) {
           {errors.form}
         </p>
       )}
+      <LegalAcceptanceNotice
+        actionLabel="Créer mon espace"
+        cguHref="/legal/cgu"
+        cgvHref="/legal/cgv"
+        confidentialiteHref="/legal/confidentialite"
+      />
       <Button type="submit" size="lg" fullWidth loading={loading} data-testid="signup-submit">
         Créer mon espace
       </Button>

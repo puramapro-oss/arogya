@@ -12,6 +12,33 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { ROUTES } from "@/lib/routes";
+import { CURRENT_LEGAL_VERSIONS } from "@/lib/legal/versions";
+
+/**
+ * Enregistre la preuve d'acceptation CGU/CGV/confidentialité (NIYAMA-BRIEF.md §1) au tout
+ * premier passage d'un utilisateur ici (email confirmé OU premier login OAuth — les deux
+ * sont, pour ce socle, le moment réel de "création de compte"). Gardé par un check
+ * "0 ligne existante" pour ne JAMAIS ré-insérer à chaque login suivant.
+ */
+async function recordLegalAcceptanceIfFirstTime(
+  supabase: ReturnType<typeof createServerClient>,
+  userId: string
+) {
+  const { count } = await supabase
+    .from("legal_acceptances")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId);
+  if (count && count > 0) return;
+
+  const docTypes: Array<keyof typeof CURRENT_LEGAL_VERSIONS> = ["cgu", "cgv", "confidentialite"];
+  await supabase.from("legal_acceptances").insert(
+    docTypes.map((docType) => ({
+      user_id: userId,
+      doc_type: docType,
+      version: CURRENT_LEGAL_VERSIONS[docType],
+    }))
+  );
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -66,6 +93,11 @@ export async function GET(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  if (user) {
+    await recordLegalAcceptanceIfFirstTime(supabase, user.id);
+  }
+
   if (user && next.startsWith(ROUTES.dashboard)) {
     const { data: profile } = await supabase
       .from("profiles")
